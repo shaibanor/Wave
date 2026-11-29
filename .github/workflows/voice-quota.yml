@@ -1,0 +1,29 @@
+name: voice-quota
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: subscription usage
+        env:
+          ELEVEN_KEY: ${{ secrets.ELEVEN_KEY }}
+        run: |
+          python3 - <<'PY'
+          import json,os,urllib.request,datetime
+          def get(u):
+              r=urllib.request.Request(u,headers={'xi-api-key':os.environ['ELEVEN_KEY']})
+              try:
+                  return json.load(urllib.request.urlopen(r,timeout=30))
+              except Exception as e:
+                  return {'error':str(e)}
+          s=get('https://api.elevenlabs.io/v1/user/subscription')
+          keep={k:s.get(k) for k in ('tier','status','character_count','character_limit','next_character_count_reset_unix','error') if k in s}
+          if keep.get('next_character_count_reset_unix'):keep['reset_utc']=datetime.datetime.utcfromtimestamp(keep['next_character_count_reset_unix']).isoformat()
+          print('SUB',json.dumps(keep))
+          c=get('https://api.elevenlabs.io/v1/convai/conversations?page_size=30')
+          rows=[(x.get('start_time_unix_secs'),x.get('call_duration_secs'),x.get('status'),x.get('call_successful')) for x in c.get('conversations',[])]
+          print('CONV',len(rows),json.dumps(rows[:30]))
+          if 'error' in c:print('CONV_ERR',c['error'])
+          PY
