@@ -1,29 +1,36 @@
 name: voice-quota
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
 permissions:
-  contents: read
+  contents: write
+concurrency:
+  group: voice-quota
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: subscription usage
         env:
           ELEVEN_KEY: ${{ secrets.ELEVEN_KEY }}
         run: |
           python3 - <<'PY'
-          import json,os,urllib.request,datetime
-          def get(u):
-              r=urllib.request.Request(u,headers={'xi-api-key':os.environ['ELEVEN_KEY']})
-              try:
-                  return json.load(urllib.request.urlopen(r,timeout=30))
-              except Exception as e:
-                  return {'error':str(e)}
-          s=get('https://api.elevenlabs.io/v1/user/subscription')
-          keep={k:s.get(k) for k in ('tier','status','character_count','character_limit','next_character_count_reset_unix','error') if k in s}
-          if keep.get('next_character_count_reset_unix'):keep['reset_utc']=datetime.datetime.utcfromtimestamp(keep['next_character_count_reset_unix']).isoformat()
-          print('SUB',json.dumps(keep))
-          c=get('https://api.elevenlabs.io/v1/convai/conversations?page_size=30')
-          rows=[(x.get('start_time_unix_secs'),x.get('call_duration_secs'),x.get('status'),x.get('call_successful')) for x in c.get('conversations',[])]
-          print('CONV',len(rows),json.dumps(rows[:30]))
-          if 'error' in c:print('CONV_ERR',c['error'])
+          import json,os,urllib.request
+          r=urllib.request.Request('https://api.elevenlabs.io/v1/user/subscription',headers={'xi-api-key':os.environ['ELEVEN_KEY']})
+          s=json.load(urllib.request.urlopen(r,timeout=30))
+          q={'used':s.get('character_count'),'limit':s.get('character_limit'),'reset':s.get('next_character_count_reset_unix'),'tier':s.get('tier')}
+          print('QUOTA',json.dumps(q))
+          p='pro/voice/quota.json';old=open(p).read() if os.path.exists(p) else ''
+          new=json.dumps(q)
+          if new!=old:open(p,'w').write(new)
           PY
+      - name: commit
+        run: |
+          git config user.name shaibanor
+          git config user.email shaibanor@users.noreply.github.com
+          git add pro/voice/quota.json
+          git diff --cached --quiet && exit 0
+          git commit -m "رصيد الوكيل الصوتي"
+          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 5; done
