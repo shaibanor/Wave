@@ -14,4 +14,6 @@ jobs:
             "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent" \
             -d '{"contents":[{"parts":[{"text":"reply with the single word OK"}]}]}')
           echo "HTTP $code"
+          curl -s -H "x-goog-api-key: $K" "https://generativelanguage.googleapis.com/v1beta/models?pageSize=100" | python3 -c "import json,sys;j=json.load(sys.stdin);print('MODELS',' '.join(m['name'].split('/')[-1] for m in j.get('models',[]) if 'generateContent' in m.get('supportedGenerationMethods',[])))"
+          for M in gemini-3.5-flash gemini-3.1-flash-lite gemini-flash-latest; do c=$(curl -s -o m.json -w "%{http_code}" -H "x-goog-api-key: $K" -H 'Content-Type: application/json' "https://generativelanguage.googleapis.com/v1beta/models/$M:generateContent" -d '{"contents":[{"parts":[{"text":"قل نعم فقط"}]}]}'); echo "TRY $M $c $(head -c 160 m.json | tr '\n' ' ')"; done
           python3 -c "import json;j=json.load(open('r.json'));print('REPLY',(j.get('candidates') or [{}])[0].get('content',{}).get('parts',[{}])[0].get('text','')[:40] if 'candidates' in j else 'ERR '+str(j.get('error',{}).get('message',''))[:200])"
