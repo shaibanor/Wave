@@ -1,0 +1,17 @@
+name: gemini-test
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          K: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          [ -n "$K" ] && echo "KEY_SET len=${#K}" || echo "KEY_MISSING"
+          code=$(curl -s -o r.json -w "%{http_code}" -H "x-goog-api-key: $K" -H 'Content-Type: application/json' \
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent" \
+            -d '{"contents":[{"parts":[{"text":"reply with the single word OK"}]}]}')
+          echo "HTTP $code"
+          python3 -c "import json;j=json.load(open('r.json'));print('REPLY',(j.get('candidates') or [{}])[0].get('content',{}).get('parts',[{}])[0].get('text','')[:40] if 'candidates' in j else 'ERR '+str(j.get('error',{}).get('message',''))[:200])"
