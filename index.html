@@ -2133,6 +2133,7 @@ html.tk-lock #rdAv,html.tk-lock #rdAvL,html.tk-lock #tkGuide,html.tk-lock #tkAge
 #langTog .lt-c i{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 html{-webkit-tap-highlight-color:transparent}
 :is(button,[role=button],.o3-stage,.rt-stage,.tk3d,.o3-office,.o3-ostage,.lkx,.rt-gate,.hq-ctl,.bot-fab,#langTog,#themeTog,#bgTog,.qx-card,.vx-box,.cph){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html.locked :is(#tkAgent,.bot-fab){display:none!important}
 .qx-card{position:relative;display:flex;align-items:center;gap:12px;width:min(520px,calc(100% - 32px));margin:6px auto 18px;padding:16px 18px;border-radius:14px;border:1px solid rgba(60,255,154,.45);background:#000;color:#D6FFE8;overflow:hidden;cursor:pointer;text-align:start;box-shadow:0 0 24px rgba(60,255,154,.18),inset 0 0 20px rgba(60,255,154,.08);font-family:var(--f-body)}
 .qx-card canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.45}
 .qx-card::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 2px,rgba(0,0,0,.3) 2px 3px),linear-gradient(90deg,rgba(0,0,0,.85),rgba(0,0,0,.45));pointer-events:none}
@@ -4337,6 +4338,7 @@ html.locked .gate{display:flex}
   const FONT='"IBM Plex Sans Arabic","Cairo","Noto Kufi Arabic",system-ui,sans-serif',MONO='ui-monospace,SFMono-Regular,Menlo,monospace';
   const fontsReady=(document.fonts&&document.fonts.load?Promise.all([document.fonts.load('700 64px "IBM Plex Sans Arabic"'),document.fonts.load('600 32px "IBM Plex Sans Arabic"')]).catch(()=>{}):Promise.resolve());
   const rgbOf=s=>{s=(s||'').trim();if(/^\d+\s*,/.test(s))return'rgb('+s+')';return s||'#00F0FF';};
+  let SCR=0;addEventListener('scroll',()=>{SCR=performance.now();},{passive:true,capture:true});
   const fps=()=>{const m=W.TKCOOL?TKCOOL.mode:'calibrate';return m==='hold'?0:m==='stealth'?20:(MOB?30:50);};
   const seed=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return()=>((h=Math.imul(h^h>>>15,2246822507)^Math.imul(h^h>>>13,3266489909))>>>0)/4294967296;};
 
@@ -4393,7 +4395,7 @@ html.locked .gate{display:flex}
     const ray=new T.Raycaster(),mv=new T.Vector2();
     V.hit=e=>{const r=cv.getBoundingClientRect();mv.x=((e.clientX-r.left)/r.width)*2-1;mv.y=-((e.clientY-r.top)/r.height)*2+1;ray.setFromCamera(mv,cam);const h=ray.intersectObjects(V.pick,false)[0];return h&&h.object;};
     const frame=now=>{V.raf=0;if(V.dead)return;if(!V.host||!V.host.isConnected||!V.vis||document.hidden)return;V.raf=requestAnimationFrame(frame);
-      const f=fps();if(f===0&&!V.dirty&&!V.busy)return;if(f&&now-V.last<1000/f-2)return;const dt=Math.min(.1,(now-(V.last||now))/1000);V.last=now;V.dirty=false;
+      if(now-SCR<180&&!V.dirty)return;const f=Math.min(fps(),opt.fpsCap||99);if(f===0&&!V.dirty&&!V.busy)return;if(f&&now-V.last<1000/f-2)return;const dt=Math.min(.1,(now-(V.last||now))/1000);V.last=now;V.dirty=false;
       if(V.onTick)V.onTick((now-V.t0)/1000,dt,now,f);ren.render(scene,cam);};
     V.kick=()=>{if(!V.raf&&!V.dead)V.raf=requestAnimationFrame(frame);};
     const size=()=>{if(!V.host)return;const w=V.host.clientWidth,h=V.host.clientHeight;if(!w||!h)return;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();V.onSize&&V.onSize();V.dirty=true;V.kick();};
@@ -4454,7 +4456,7 @@ html.locked .gate{display:flex}
     g.direction='rtl';g.textAlign='right';g.fillStyle='#F8FAFC';g.shadowColor='#a78bfa';g.shadowBlur=18;fitFont(g,t1,700,92,'800');g.fillText(t1,1024-270,140);g.shadowBlur=0;g.font=`500 44px ${FONT}`;g.fillStyle='rgba(203,213,225,.75)';g.fillText(t2,1024-270,215);return tex(T,ren,c);}
   function numTex(T,ren,txt){const[c,g]=cnv(64,192);g.translate(32,96);g.rotate(Math.PI/2);g.font=`800 40px ${MONO}`;g.textAlign='center';g.fillStyle='rgba(246,226,122,.95)';g.fillText(txt,0,14);return tex(T,ren,c);}
 
-  function Tower(T){const V=View(T,{fov:24,fog:.0025}),{scene,cam}=V;V.ren.setPixelRatio(Math.min(devicePixelRatio||1,2));const GL=glowTex(T);GL.userData.keep=true;V.ren.toneMappingExposure=1.45;
+  function Tower(T){const V=View(T,{fov:24,fog:.0025,fpsCap:24}),{scene,cam}=V;V.ren.setPixelRatio(Math.min(devicePixelRatio||1,2));const GL=glowTex(T);GL.userData.keep=true;V.ren.toneMappingExposure=1.45;
     const root=new T.Group(),dyn=new T.Group();scene.add(root);root.add(dyn);
     const sky=new T.Mesh(new T.SphereGeometry(190,32,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,vertexShader:'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
       fragmentShader:'varying vec3 p;void main(){float h=clamp(p.y*.5+.5,0.,1.);vec3 a=vec3(.015,.02,.05),b=vec3(.07,.04,.16),c=vec3(.0,.07,.12);vec3 col=mix(c,b,smoothstep(.42,.6,h));col=mix(col,a,smoothstep(.6,1.,h));gl_FragColor=vec4(col,1.);}'}));root.add(sky);
@@ -4581,7 +4583,7 @@ html.locked .gate{display:flex}
     /* the canvas is as tall as the classic tower; the page scrolls through it */
     let az=AZ,azT=AZ,lastUser=-1e9,intro=1,iT0=0,armed=false,vw=8,vh=30;
     function fit(){const h=V.host;if(!h)return;const tw=Wd*Math.cos(AZ)+(Dp+.2)*Math.sin(AZ)+.4;vh=Htop+.5;const w=h.clientWidth||360;
-      let want=Math.round(w*vh/(tw/.8));want=Math.max(560,Math.min(want,2600));if(Math.abs((parseFloat(h.style.height)||0)-want)>2)h.style.height=want+'px';const pr=Math.max(1,Math.min(devicePixelRatio||1,2,Math.sqrt(4.2e6/(w*want))));if(Math.abs(V.ren.getPixelRatio()-pr)>.05){V.ren.setPixelRatio(pr);V.ren.setSize(w,h.clientHeight||want,false);}
+      let want=Math.round(w*vh/(tw/.8));want=Math.max(560,Math.min(want,2600));if(Math.abs((parseFloat(h.style.height)||0)-want)>2)h.style.height=want+'px';const pr=Math.max(1,Math.min(devicePixelRatio||1,2,Math.sqrt(2.6e6/(w*want))));if(Math.abs(V.ren.getPixelRatio()-pr)>.05){V.ren.setPixelRatio(pr);V.ren.setSize(w,h.clientHeight||want,false);}
       const a=cam.aspect||w/want,tf=Math.tan(cam.fov*Math.PI/360);vw=Math.max(tw/.8,vh*a);const d=Math.max((vh/2)/tf,(vw/2)/(tf*a));cam.userData.d=d;}
     V.onSize=fit;
     V.onTick=(t,dt,now,f)=>{if(!armed){armed=true;if(!RM){intro=0;iT0=now;}}if(intro<1)intro=Math.min(1,(now-iT0)/2600);
@@ -4736,7 +4738,7 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
    pro/chat.json names one, otherwise directly with a key kept only in this browser. Replies can propose one
    whitelisted GitHub workflow; it runs only after the owner taps it, with the owner's own GitHub key. */
 (function(){
-  const MODEL='gemini-2.5-flash',API='https://generativelanguage.googleapis.com/v1beta/models/'+MODEL+':generateContent';
+  const MODELS=['gemini-flash-latest','gemini-3.5-flash','gemini-flash-lite-latest'],API=m=>'https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent';
   const KEY={get(){try{return localStorage.getItem('tk-gem')||'';}catch(_){return'';}},set(v){try{v?localStorage.setItem('tk-gem',v.trim()):localStorage.removeItem('tk-gem');}catch(_){}}};
   const CMDS={'pro-data':'تحديث الأسعار والأخبار','resync':'سد فجوات الشموع','intraday':'تحديث السعر اللحظي','qa':'فحص الجودة','health':'فحص صحة الموقع',
     'gate':'بوابة الجودة','optimize':'دراسة البروفيسور','guard':'الحارس اليومي','quick':'جلسة المحفظة السريعة','daily-report':'التقرير اليومي','agent-log':'سجل الوكيل الصوتي','voice-quota':'رصيد الصوت'};
@@ -4785,10 +4787,10 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
   async function ask(){const body={systemInstruction:{parts:[{text:system()}]},contents:HIST.slice(-16),generationConfig:{temperature:.5,maxOutputTokens:900}};
     const url=await relay();let r;
     if(url)r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-    else{const k=KEY.get();if(!k)return{need:true};r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify(body)});}
+    else{const k=KEY.get();if(!k)return{need:true};for(const m of MODELS){r=await fetch(API(m),{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify(body)});if(r.status!==503&&r.status!==404)break;}}
     const j=await r.json().catch(()=>({}));
-    if(!r.ok){const m=(j.error&&j.error.message)||'';return{err:r.status===429?'تجاوزنا حد الاستخدام المجاني مؤقتًا، جرّب بعد دقيقة.':r.status===400&&/API key/i.test(m)?'المفتاح غير صالح.':r.status===403?'المفتاح لا يملك صلاحية Gemini.':'تعذر الرد ('+r.status+')'};}
-    const t=(((j.candidates||[])[0]||{}).content||{}).parts;return{text:(t||[]).map(p=>p.text||'').join('').trim()};}
+    if(!r.ok){const m=(j.error&&j.error.message)||'';return{err:r.status===429?'تجاوزنا حد الاستخدام المجاني مؤقتًا، جرّب بعد دقيقة.':r.status===503?'خوادم Gemini مزدحمة الآن، جرّب بعد قليل.':r.status===400&&/API key/i.test(m)?'المفتاح غير صالح.':r.status===403?'المفتاح لا يملك صلاحية Gemini.':'تعذر الرد ('+r.status+')'};}
+    const t=(((j.candidates||[])[0]||{}).content||{}).parts;return{text:(t||[]).filter(p=>!p.thought).map(p=>p.text||'').join('').trim()};}
   async function send(){if(busy)return;const I=document.getElementById('tkcIn'),q=I.value.trim();if(!q)return;I.value='';log('tkc-u',q);HIST.push({role:'user',parts:[{text:q}]});
     busy=true;const w=log('tkc-b','…');
     try{const a=await ask();
@@ -8794,5 +8796,5 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
   window.TIKO_AGENT={start,stop,tools,_conf:conf};
 })();
 
-</script><script>(function(){var B='2fddc7f36f';try{if(sessionStorage.getItem('wv-upd')===B)return;}catch(e){}fetch('./?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var B='([0-9a-f]{10})'/);if(m&&m[1]!==B){try{sessionStorage.setItem('wv-upd',m[1]);}catch(e){}location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){});})();</script></body>
+</script><script>(function(){var B='ee15768842';try{if(sessionStorage.getItem('wv-upd')===B)return;}catch(e){}fetch('./?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var B='([0-9a-f]{10})'/);if(m&&m[1]!==B){try{sessionStorage.setItem('wv-upd',m[1]);}catch(e){}location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){});})();</script></body>
 </html>
