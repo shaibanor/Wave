@@ -41,7 +41,7 @@
 <meta name="description" content="قراءة يومية وأسبوعية للأسهم السعودية والأمريكية والعملات الرقمية والسلع، مع توقع إغلاق الأسبوع ونسبة دقته، ومنصة شارت وأدوات تحليل.">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex">
 <meta name="googlebot" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net blob: data:; worker-src 'self' blob: data:; media-src 'self' blob: data: https://raw.githubusercontent.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://api.binance.com https://api1.binance.com https://data-api.binance.vision https://cdn.jsdelivr.net https://api.elevenlabs.io wss://api.elevenlabs.io https://*.elevenlabs.io wss://*.elevenlabs.io https://*.livekit.cloud wss://*.livekit.cloud; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net blob: data:; worker-src 'self' blob: data:; media-src 'self' blob: data: https://raw.githubusercontent.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://api.binance.com https://api1.binance.com https://data-api.binance.vision https://cdn.jsdelivr.net https://generativelanguage.googleapis.com https://*.workers.dev https://api.elevenlabs.io wss://api.elevenlabs.io https://*.elevenlabs.io wss://*.elevenlabs.io https://*.livekit.cloud wss://*.livekit.cloud; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>منصة تيكو · تحليل الأسهم والعملات والسلع</title>
 <meta property="og:type" content="website">
@@ -4732,6 +4732,88 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
     if(b)b.click();else document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));});
 })();
 
+/* talk to the agents from inside their offices: Gemini (free tier) through the owner's Cloudflare relay when
+   pro/chat.json names one, otherwise directly with a key kept only in this browser. Replies can propose one
+   whitelisted GitHub workflow; it runs only after the owner taps it, with the owner's own GitHub key. */
+(function(){
+  const MODEL='gemini-2.5-flash',API='https://generativelanguage.googleapis.com/v1beta/models/'+MODEL+':generateContent';
+  const KEY={get(){try{return localStorage.getItem('tk-gem')||'';}catch(_){return'';}},set(v){try{v?localStorage.setItem('tk-gem',v.trim()):localStorage.removeItem('tk-gem');}catch(_){}}};
+  const CMDS={'pro-data':'تحديث الأسعار والأخبار','resync':'سد فجوات الشموع','intraday':'تحديث السعر اللحظي','qa':'فحص الجودة','health':'فحص صحة الموقع',
+    'gate':'بوابة الجودة','optimize':'دراسة البروفيسور','guard':'الحارس اليومي','quick':'جلسة المحفظة السريعة','daily-report':'التقرير اليومي','agent-log':'سجل الوكيل الصوتي','voice-quota':'رصيد الصوت'};
+  let RELAY=null,relayP=null,BOT=null,HIST=[],busy=false;
+  const relay=()=>relayP||(relayP=fetch('pro/chat.json?v='+Math.floor(Date.now()/36e5),{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>(RELAY=(j&&j.url)||'',RELAY)).catch(()=>(RELAY='',RELAY)));
+  const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  const css=`.tkc-open{display:flex;align-items:center;gap:8px;margin:10px 0;padding:10px 14px;border-radius:12px;border:1px solid rgba(111,227,255,.45);background:rgba(8,20,40,.72);color:#e8f6ff;font:600 14px inherit;cursor:pointer;width:100%;justify-content:center}
+.tkc-open:active{transform:scale(.98)}
+.tkc{position:fixed;inset:auto 0 0 0;z-index:2147483000;max-height:78vh;display:flex;flex-direction:column;background:rgba(6,12,24,.96);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid rgba(111,227,255,.35);border-radius:18px 18px 0 0;box-shadow:0 -20px 60px rgba(0,0,0,.6);direction:rtl;color:#eef3fb;padding-bottom:env(safe-area-inset-bottom,0px)}
+.tkc[hidden]{display:none}
+.tkc-h{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+.tkc-h b{font-size:15px}.tkc-h small{display:block;color:#8fa0bd;font-size:11px}
+.tkc-x{margin-inline-start:auto;background:none;border:0;color:#cbd5e1;font-size:22px;cursor:pointer;padding:4px 8px}
+.tkc-log{flex:1;overflow:auto;padding:12px 16px;display:flex;flex-direction:column;gap:8px;min-height:160px}
+.tkc-m{max-width:88%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.tkc-u{align-self:flex-start;background:#1d3a5f}.tkc-b{align-self:flex-end;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08)}
+.tkc-s{align-self:center;color:#8fa0bd;font-size:12px;text-align:center}
+.tkc-run{align-self:flex-end;border:1px solid #f6e27a;background:rgba(246,226,122,.12);color:#f6e27a;border-radius:10px;padding:8px 12px;font:600 13px inherit;cursor:pointer}
+.tkc-f{display:flex;gap:8px;padding:10px 12px;border-top:1px solid rgba(255,255,255,.08)}
+.tkc-f textarea{flex:1;resize:none;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:#fff;padding:10px 12px;font:14px inherit}
+.tkc-f button{border:0;border-radius:12px;padding:0 16px;background:#6fe3ff;color:#04121f;font:700 14px inherit;cursor:pointer}
+.tkc-key{display:grid;gap:8px;padding:12px 16px}.tkc-key input{border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:#fff;padding:10px;font:13px monospace;direction:ltr}
+.tkc-key p{margin:0;color:#9fb0c8;font-size:12px;line-height:1.7}`;
+  function ui(){if(document.getElementById('tkChat'))return;const s=document.createElement('style');s.textContent=css;document.head.appendChild(s);
+    const d=document.createElement('div');d.id='tkChat';d.className='tkc';d.hidden=true;d.setAttribute('role','dialog');d.setAttribute('aria-label','محادثة الوكيل');
+    d.innerHTML=`<div class="tkc-h"><div><b id="tkcName"></b><small id="tkcRole"></small></div><button type="button" class="tkc-x" aria-label="إغلاق">×</button></div>
+      <div class="tkc-log" id="tkcLog"></div><div class="tkc-key" id="tkcKey" hidden><p>لتفعيل المحادثة على هذا الجهاز الصق مفتاح Gemini. يُحفظ في متصفحك فقط ولا يُرسل لأي مكان غير Google.</p><input id="tkcKeyIn" type="password" autocomplete="off" placeholder="مفتاح Gemini"><button type="button" class="tkc-run" id="tkcKeySave">حفظ المفتاح</button></div>
+      <form class="tkc-f" id="tkcForm"><textarea id="tkcIn" placeholder="اكتب سؤالك أو أمرك…" aria-label="رسالتك"></textarea><button type="submit">إرسال</button></form>`;
+    document.body.appendChild(d);
+    d.querySelector('.tkc-x').onclick=()=>{d.hidden=true;};
+    d.querySelector('#tkcKeySave').onclick=()=>{const v=d.querySelector('#tkcKeyIn').value.trim();if(!v)return;KEY.set(v);d.querySelector('#tkcKeyIn').value='';d.querySelector('#tkcKey').hidden=true;sys('تم حفظ المفتاح على هذا الجهاز.');};
+    d.querySelector('#tkcForm').onsubmit=e=>{e.preventDefault();send();};
+    d.querySelector('#tkcIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}});}
+  const log=(cls,t)=>{const L=document.getElementById('tkcLog');const p=document.createElement('div');p.className='tkc-m '+cls;p.textContent=t;L.appendChild(p);L.scrollTop=L.scrollHeight;return p;};
+  const sys=t=>{const L=document.getElementById('tkcLog');const p=document.createElement('div');p.className='tkc-s';p.textContent=t;L.appendChild(p);L.scrollTop=L.scrollHeight;};
+
+  function context(){const o=document.querySelector('.o3-office[data-office]');if(!o)return'';const c=o.cloneNode(true);c.querySelectorAll('button,svg,script,style,.tkc-open').forEach(n=>n.remove());
+    return c.textContent.replace(/\s+/g,' ').trim().slice(0,3500);}
+  function system(){const a=BOT||{};return[`أنت «${a.name}»، وكيل في برج منصة تيكو لتحليل الأسواق (${a.en||''} · ${a.office||''}).`,a.role?`دورك: ${a.role}`:'',
+    'تتحدث مع شيبان، مالك المنصة ومديرها. أجب بالعربية، باختصار ووضوح، وبصيغة المتكلم كأنك هذا الوكيل.',
+    'استند إلى بيانات مكتبك أدناه فقط. إن لم تجد المعلومة فقل ذلك بوضوح ولا تخترع أرقامًا أو مصادر.',
+    'التحليل تعليمي وليس توصية استثمارية شخصية. لا تطلب ولا تذكر أي رموز أو مفاتيح سرية.',
+    'إن طلب تشغيل مهمة، أو كان تشغيل مهمة هو الحل، فاختم ردك بسطر مستقل بالشكل: CMD: <اسم المهمة> من هذه القائمة فقط: '+Object.entries(CMDS).map(([k,v])=>k+' ('+v+')').join('، ')+'.',
+    'بيانات مكتبك الآن: '+context()].filter(Boolean).join('\n');}
+  async function ask(){const body={systemInstruction:{parts:[{text:system()}]},contents:HIST.slice(-16),generationConfig:{temperature:.5,maxOutputTokens:900}};
+    const url=await relay();let r;
+    if(url)r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    else{const k=KEY.get();if(!k)return{need:true};r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify(body)});}
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){const m=(j.error&&j.error.message)||'';return{err:r.status===429?'تجاوزنا حد الاستخدام المجاني مؤقتًا، جرّب بعد دقيقة.':r.status===400&&/API key/i.test(m)?'المفتاح غير صالح.':r.status===403?'المفتاح لا يملك صلاحية Gemini.':'تعذر الرد ('+r.status+')'};}
+    const t=(((j.candidates||[])[0]||{}).content||{}).parts;return{text:(t||[]).map(p=>p.text||'').join('').trim()};}
+  async function send(){if(busy)return;const I=document.getElementById('tkcIn'),q=I.value.trim();if(!q)return;I.value='';log('tkc-u',q);HIST.push({role:'user',parts:[{text:q}]});
+    busy=true;const w=log('tkc-b','…');
+    try{const a=await ask();
+      if(a.need){w.remove();HIST.pop();document.getElementById('tkcKey').hidden=false;sys('المحادثة تحتاج مفتاح Gemini مرة واحدة على هذا الجهاز.');I.value=q;return;}
+      if(a.err){w.textContent=a.err;HIST.pop();return;}
+      let t=a.text||'لم يصل رد.';const m=t.match(/^\s*CMD:\s*([\w-]+)\s*$/m);t=t.replace(/^\s*CMD:.*$/m,'').trim();w.textContent=t;HIST.push({role:'model',parts:[{text:a.text}]});
+      if(m&&CMDS[m[1]])offer(m[1]);}
+    catch(_){w.textContent='تعذر الاتصال. تأكد من الإنترنت وحاول مرة ثانية.';HIST.pop();}
+    finally{busy=false;}}
+  function offer(name){const L=document.getElementById('tkcLog'),b=document.createElement('button');b.type='button';b.className='tkc-run';b.textContent='نفّذ: '+CMDS[name];
+    b.onclick=async()=>{b.disabled=true;const U=window.SYSR&&SYSR._u;if(!U||!U.dispatch){sys('أداة التشغيل غير متاحة هنا.');return;}
+      const r=await U.dispatch(name);sys(r.ok?'بدأ تشغيل «'+CMDS[name]+'». تابع نتيجته في مكتب المدير خلال دقائق.':r.need?'التشغيل يحتاج مفتاح GitHub المحفوظ من زر FIX في مكتب المدير.':(r.msg||'تعذر التشغيل'));};
+    L.appendChild(b);L.scrollTop=L.scrollHeight;}
+  function open(id){ui();const A=(window.SYSR&&SYSR.agents)||[];const a=A.find(x=>x.id===id)||{id,name:'الوكيل',office:''};
+    if(!BOT||BOT.id!==a.id){BOT=a;HIST=[];document.getElementById('tkcLog').innerHTML='';sys('تحدث مع '+a.name+'. الرد من بيانات مكتبه الحالية، وأي مهمة يقترحها لا تعمل إلا بضغطك.');}
+    document.getElementById('tkcName').textContent=a.name;document.getElementById('tkcRole').textContent=a.office||'';document.getElementById('tkChat').hidden=false;relay();
+    setTimeout(()=>{try{document.getElementById('tkcIn').focus({preventScroll:true});}catch(_){}},60);}
+  function mount(){document.querySelectorAll('.o3-office[data-office]').forEach(o=>{if(o.querySelector('.tkc-open'))return;const id=o.getAttribute('data-office');const A=(window.SYSR&&SYSR.agents)||[];const a=A.find(x=>x.id===id);
+      const b=document.createElement('button');b.type='button';b.className='tkc-open';b.innerHTML='💬 حاور '+esc(a?a.name:'الوكيل');b.onclick=e=>{e.stopPropagation();open(id);};
+      const at=o.querySelector('.sr-now');at?at.after(b):o.prepend(b);});}
+  let q=0;const start=()=>{new MutationObserver(()=>{if(!q)q=requestAnimationFrame(()=>{q=0;mount();});}).observe(document.body,{subtree:true,childList:true});mount();};
+  document.readyState==='loading'?document.addEventListener('DOMContentLoaded',start):start();
+  window.TKCHAT={open,key:KEY};
+})();
+
 (function(){
   const RAW='';
   const $=id=>document.getElementById(id);
@@ -8712,5 +8794,5 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
   window.TIKO_AGENT={start,stop,tools,_conf:conf};
 })();
 
-</script><script>(function(){var B='0b3903fd27';try{if(sessionStorage.getItem('wv-upd')===B)return;}catch(e){}fetch('./?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var B='([0-9a-f]{10})'/);if(m&&m[1]!==B){try{sessionStorage.setItem('wv-upd',m[1]);}catch(e){}location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){});})();</script></body>
+</script><script>(function(){var B='2fddc7f36f';try{if(sessionStorage.getItem('wv-upd')===B)return;}catch(e){}fetch('./?nc='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var B='([0-9a-f]{10})'/);if(m&&m[1]!==B){try{sessionStorage.setItem('wv-upd',m[1]);}catch(e){}location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){});})();</script></body>
 </html>
