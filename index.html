@@ -4194,8 +4194,18 @@ html.locked .gate{display:flex}
   function wire(root){const sp=document.createElement('div');sp.className='tx-sp';sp.setAttribute('aria-hidden','true');root.appendChild(sp);const lat=root.querySelector('.tx-lat');
     return(x,y)=>{const s=document.createElement('span');s.textContent=pickA(WORDS)+(Math.random()<.5?' '+hex():'');s.style.left=x+'px';s.style.top=y+'px';sp.appendChild(s);setTimeout(()=>s.remove(),1100);if(lat)lat.textContent=`Δt ${(Math.random()*40+2).toFixed(2)}µs`;};}
 
+  /* trusted device: after the long code is accepted once, it is kept encrypted with a non-extractable key that
+     never leaves this browser (IndexedDB), so later visits need only the first code or the touch pattern */
+  const SK=id=>'tk-seal-'+id;let DKP=null;
+  const devKey=()=>DKP||(DKP=new Promise((res,rej)=>{const r=indexedDB.open('tk-dev',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onerror=()=>rej(r.error);
+    r.onsuccess=()=>{const db=r.result,q=db.transaction('k').objectStore('k').get('main');q.onerror=()=>rej(q.error);q.onsuccess=async()=>{if(q.result)return res(q.result);
+      try{const k=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);const t=db.transaction('k','readwrite');t.objectStore('k').put(k,'main');t.oncomplete=()=>res(k);t.onerror=()=>rej(t.error);}catch(e){rej(e);}};};}).catch(e=>{DKP=null;throw e;}));
+  async function seal(id,code){try{const k=await devKey(),iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(code));LSs(SK(id),JSON.stringify({iv:[...iv],ct:[...new Uint8Array(ct)]}));}catch(_){}}
+  async function unseal(id){try{const j=JSON.parse(LSg(SK(id))||'null');if(!j)return null;const k=await devKey();return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(j.iv)},k,new Uint8Array(j.ct)));}catch(_){return null;}}
+  L._seal={seal,unseal};
   function tap(box,o){if(!box)return;const id=o.id||'vault';
-    const start=()=>{if(!LSg(PK(id)))return setup(false);unlock();};
+    const start=async()=>{if(LSg(PK(id)))return unlock();const c=await unseal(id);
+      if(c){try{await o.submit(c);o.ok&&o.ok();return;}catch(e){if(e&&e.message==='code')LSs(SK(id),null);else{setup(false);return;}}}setup(false);};
     function unlock(){let seq=[],idle=0,busy=false,lp=0;
       box.innerHTML=`<div class="lkx tapx${o.cls?' '+o.cls:''}">${surface(o)}
         <div class="tx-core" role="img" aria-label="${esc(o.title||'')}"><span class="tx-ring r1"></span><span class="tx-ring r2"></span><span class="tx-ring r3"></span><b dir="ltr">${esc(o.tag||'VAULT')}</b><em>${esc(o.title||'')}</em></div>
@@ -4206,15 +4216,15 @@ html.locked .gate{display:flex}
       say(`session ${hex(8)} · awaiting input`);
       const attempt=async()=>{const g=groups(seq);seq=[];if(busy||!g)return;busy=true;say('verify '+hex(8)+' …');
         const code=await openPat(id,g);
-        if(code){try{say('key unwrapped','ok');await o.submit(code);say('ACCESS GRANTED','ok');root.classList.add('okx');setTimeout(()=>o.ok&&o.ok(),RM?0:900);}
+        if(code){try{say('key unwrapped','ok');await o.submit(code);seal(id,code);say('ACCESS GRANTED','ok');root.classList.add('okx');setTimeout(()=>o.ok&&o.ok(),RM?0:900);}
           catch(e){say(e&&e.message==='none'?(o.none||'no data yet'):e&&e.message==='code'?'stored key rejected · hold the core to re-bind':'remote refused','bad');}}
         else say(`checksum ${hex()} ≠ ${hex()}`,'dim');busy=false;};
       root.addEventListener('pointerdown',e=>{const r=root.getBoundingClientRect();spark(e.clientX-r.left,e.clientY-r.top);seq.push(quad(root,e));if(seq.length>80)seq=seq.slice(-80);
         clearTimeout(idle);idle=setTimeout(attempt,2600);if(e.target.closest('.tx-core')){clearTimeout(lp);lp=setTimeout(()=>{clearTimeout(idle);seq=[];setup(true);},1400);}});
       ['pointerup','pointercancel','pointerleave'].forEach(ev=>root.addEventListener(ev,()=>clearTimeout(lp)));}
     function setup(reset){
-      L.pad(box,{title:o.title,sub:reset?'إعادة الربط: الرمز القديم ثم النمط':'أول مرة على هذا الجهاز: الرمز القديم مرة واحدة',len:o.len||0,tag:o.tag,cls:'lkx-wide',
-        submit:async c=>{await o.submit(c);box.dataset.c=c;},ok:()=>bind(box.dataset.c)});}
+      L.pad(box,{title:o.title,sub:reset?'إعادة الربط: الرمز الثاني ثم النمط':'أول مرة على هذا الجهاز فقط: الرمز الثاني، ولن يُطلب مرة أخرى',len:o.len||0,tag:o.tag,cls:'lkx-wide',
+        submit:async c=>{await o.submit(c);box.dataset.c=c;seal(id,c);},ok:()=>bind(box.dataset.c)});}
     function bind(code){delete box.dataset.c;let first=null,cur=[];
       box.innerHTML=`<div class="lkx tapx bindx">${surface(o)}<div class="tx-bind"><b>تسجيل نمط اللمس</b><p>اضغط الأرباع بنمطك بأي عدد من الضغطات (حتى 60)، ثم اضغط <b>تم</b>. بعدها أعِد النمط نفسه واضغط <b>تم</b> للتأكيد.</p>
         <div class="tx-q" data-q><i>↖</i><i>↗</i><i>↙</i><i>↘</i></div><output>النمط الأول · 0 ضغطة</output>
@@ -8796,5 +8806,5 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
   window.TIKO_AGENT={start,stop,tools,_conf:conf};
 })();
 
-</script><script>(function(){var B='ee15768842',hid=0,last=0;function chk(){var now=Date.now();if(now-last<30000)return;last=now;fetch('./?nc='+now,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var B='([0-9a-f]{10})'/);if(m&&m[1]!==B){var k='wv-upd-'+m[1],n=0;try{n=+sessionStorage.getItem(k)||0;sessionStorage.setItem(k,n+1);}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){});}chk();document.addEventListener('visibilitychange',function(){if(document.hidden){hid=Date.now();}else if(hid&&Date.now()-hid>20000){chk();}});addEventListener('pageshow',function(e){if(e.persisted)chk();});addEventListener('focus',function(){if(hid&&Date.now()-hid>20000)chk();});})();</script></body>
+</script><script>(function(){var B='c122bafc27',hid=0,last=0;function chk(){var now=Date.now();if(now-last<30000)return;last=now;fetch('./?nc='+now,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var B='([0-9a-f]{10})'/);if(m&&m[1]!==B){var k='wv-upd-'+m[1],n=0;try{n=+sessionStorage.getItem(k)||0;sessionStorage.setItem(k,n+1);}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){});}chk();document.addEventListener('visibilitychange',function(){if(document.hidden){hid=Date.now();}else if(hid&&Date.now()-hid>20000){chk();}});addEventListener('pageshow',function(e){if(e.persisted)chk();});addEventListener('focus',function(){if(hid&&Date.now()-hid>20000)chk();});})();</script></body>
 </html>
