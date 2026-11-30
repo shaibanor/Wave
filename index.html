@@ -4966,6 +4966,8 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
 .tkh-ch.boss{width:70px;height:80px;margin:-56px 0 0 -35px}.tkh-ch.boss .back{background:linear-gradient(180deg,#6b4e12,#2a1c06);border-color:rgba(246,226,122,.7)}
 .tkh-ch.boss .bd{--c1:#f6e27a;--c2:#7a520c;width:36px}.tkh-ch.boss em{color:#f6e27a;font-weight:700;top:64px}
 @keyframes tkhTalk{to{box-shadow:0 0 26px var(--c1),0 0 50px var(--c1);transform:scale(1.08)}}@keyframes tkhBob{50%{transform:translateY(-3px)}}
+.tkh-cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;z-index:3}
+.tkh-stage.is3d>:not(.tkh-cv):not(.tkh-card){display:none}
 .tkh-dock{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;border-top:1px solid rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.07);flex:0 0 auto}
 .tkh-dock button{flex:0 0 auto;display:flex;align-items:center;gap:6px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#cfd9ea;padding:5px 10px 5px 8px;font:600 11.5px inherit;cursor:pointer}
 .tkh-dock button i{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--c1),var(--c2));box-shadow:0 0 8px var(--c1)}
@@ -4979,6 +4981,96 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
 .tkh-idx h3{margin:0 0 10px;font-size:15px}.tkh-it{border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:rgba(255,255,255,.03);cursor:pointer}
 .tkh-it b{display:block;font-size:13.5px}.tkh-it small{color:#9fb0c8;font-size:11px}.tkh-it p{margin:6px 0 0;font-size:12px;color:#d6e0f0;white-space:pre-wrap;line-height:1.7}`;
 
+  /* ---------- the 3D hall (three.js): 360° orbit, faces, live wall screen with the whole conversation ---------- */
+  let H3=null;
+  async function init3d(stage){if(H3!==null)return;H3=false;let T;try{T=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js');}catch(_){return;}
+    const ren=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});ren.outputColorSpace=T.SRGBColorSpace;ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.25;
+    const cv=ren.domElement;cv.className='tkh-cv';stage.appendChild(cv);stage.classList.add('is3d');
+    const scene=new T.Scene();scene.background=new T.Color(0x070a16);scene.fog=new T.Fog(0x070a16,22,46);
+    const cam=new T.PerspectiveCamera(48,1,.1,120);
+    scene.add(new T.HemisphereLight(0xcfe3ff,0x1a1022,1.1));const key=new T.DirectionalLight(0xffffff,1.3);key.position.set(4,9,6);scene.add(key);
+    const rim=new T.PointLight(0x6fe3ff,18,30,1.6);rim.position.set(0,6,-6);scene.add(rim);const warm=new T.PointLight(0xf6c86a,10,24,1.6);warm.position.set(0,5,7);scene.add(warm);
+    const std=(c,m,r,e,ei)=>new T.MeshStandardMaterial({color:c,metalness:m||0,roughness:r==null?.6:r,emissive:e||0,emissiveIntensity:ei||0});
+    const add=(g,m,x,y,z,p)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);(p||scene).add(o);return o;};
+    /* room: round hall, glowing ring lights, floor */
+    add(new T.CircleGeometry(24,64),std(0x0c1222,.6,.35)).rotation.x=-Math.PI/2;
+    const wall=add(new T.CylinderGeometry(16,16,9,64,1,true),new T.MeshStandardMaterial({color:0x0b1326,side:T.BackSide,metalness:.3,roughness:.7}),0,4.5,0);
+    for(let i=0;i<3;i++){const r=add(new T.TorusGeometry(15.8,.04,8,128),new T.MeshBasicMaterial({color:i%2?0x8b5cf6:0x00f0ff}),0,1.4+i*2.6,0);r.rotation.x=Math.PI/2;}
+    for(let i=0;i<16;i++){const a=i/16*Math.PI*2,p=add(new T.BoxGeometry(.12,7,.12),new T.MeshBasicMaterial({color:0x1d3b6b}),Math.cos(a)*15.7,3.5,Math.sin(a)*15.7);}
+    const ceil=add(new T.TorusGeometry(5,.08,10,96),new T.MeshBasicMaterial({color:0xfff1c0}),0,7.6,0);ceil.rotation.x=Math.PI/2;
+    /* the long table with a glass top and gold edge */
+    add(new T.BoxGeometry(3.2,.18,11),std(0x3b2a1c,.3,.35),0,.92,0);add(new T.BoxGeometry(2.4,.02,10),new T.MeshStandardMaterial({color:0x9fdcff,transparent:true,opacity:.18,metalness:.9,roughness:.05,emissive:0x0d3b5c,emissiveIntensity:.6}),0,1.02,0);
+    add(new T.BoxGeometry(3.26,.04,11.06),std(0xf6e27a,.9,.25,0x6b5310,.5),0,.84,0);add(new T.BoxGeometry(.5,.8,9),std(0x1a1410,.3,.6),0,.42,0);
+    /* the big wall screen at the far end */
+    const SC=document.createElement('canvas');SC.width=1600;SC.height=900;const sx=SC.getContext('2d'),stex=new T.CanvasTexture(SC);stex.colorSpace=T.SRGBColorSpace;stex.anisotropy=4;
+    add(new T.BoxGeometry(12.4,7,.2),std(0x0a0f1c,.8,.3),0,4.4,-15.3);add(new T.PlaneGeometry(12,6.75),new T.MeshBasicMaterial({map:stex,toneMapped:false}),0,4.4,-15.18);
+    add(new T.BoxGeometry(12.5,.06,.06),new T.MeshBasicMaterial({color:0x00f0ff}),0,7.95,-15.2);add(new T.BoxGeometry(12.5,.06,.06),new T.MeshBasicMaterial({color:0x00f0ff}),0,.85,-15.2);
+    function wrap(t,max){const out=[];String(t).split('\n').forEach(par=>{let ln='';par.split(/\s+/).forEach(w=>{const tr=ln?ln+' '+w:w;if(sx.measureText(tr).width>max&&ln){out.push(ln);ln=w;}else ln=tr;});out.push(ln);});return out;}
+    function screen(){const g=sx,W=SC.width,Hh=SC.height;g.fillStyle='#050b18';g.fillRect(0,0,W,Hh);const gr=g.createLinearGradient(0,0,0,Hh);gr.addColorStop(0,'rgba(0,240,255,.08)');gr.addColorStop(1,'rgba(139,92,246,.06)');g.fillStyle=gr;g.fillRect(0,0,W,Hh);
+      g.direction='rtl';g.textAlign='start';g.fillStyle='#6fe3ff';g.font='700 30px ui-monospace,monospace';g.direction='ltr';g.textAlign='left';g.fillText('TIKO · BOARD ROOM',40,58);g.direction='rtl';g.textAlign='start';
+      g.fillStyle='#f6e27a';g.font='800 44px "IBM Plex Sans Arabic",system-ui,sans-serif';g.fillText(M&&M.title?M.title:'قاعة الاجتماعات',W-40,62);g.fillStyle='rgba(255,255,255,.15)';g.fillRect(40,84,W-80,2);
+      const rows=[];(M?M.log:[]).forEach(x=>{if(!x.who){rows.push({c:'#8fa0bd',t:x.t,s:28});return;}g.font='800 36px "IBM Plex Sans Arabic",system-ui,sans-serif';rows.push({c:x.who==='الرئيس شيبان'?'#f6e27a':'#6fe3ff',t:x.who+':',s:36,b:1});
+        g.font='500 36px "IBM Plex Sans Arabic",system-ui,sans-serif';wrap(x.t,W-120).forEach(l=>rows.push({c:'#e8eef9',t:l,s:36}));rows.push({gap:1});});
+      const LH=46,fit=Math.floor((Hh-120)/LH),vis=rows.slice(-fit);let y=130;vis.forEach(r=>{if(r.gap){y+=10;return;}g.fillStyle=r.c;g.font=(r.b?'800 ':'500 ')+r.s+'px "IBM Plex Sans Arabic",system-ui,sans-serif';g.fillText(r.t,W-60,y);y+=LH;});
+      if(!rows.length){g.fillStyle='#8fa0bd';g.font='500 34px "IBM Plex Sans Arabic",system-ui,sans-serif';g.fillText('بانتظار جدول أعمال الرئيس… اضغط كرسيًا لاستدعاء صاحبه',W-60,180);}
+      stex.needsUpdate=true;kick();}
+    /* faces */
+    const SK=['#f2d3b0','#e6b98f','#c99067','#f5dcc0','#d9a77a'],HAIR=['#2b1d14','#3a2a1e','#111','#5a3a22','#c9c9c9'];
+    function faceTex(seed,open){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+      g.fillStyle='#fff';[[86,110],[170,110]].forEach(([x,y])=>{g.beginPath();g.ellipse(x,y,22,16,0,0,7);g.fill();});
+      g.fillStyle='#1b2233';[[90,112],[166,112]].forEach(([x,y])=>{g.beginPath();g.arc(x,y,10,0,7);g.fill();});g.fillStyle='#fff';[[94,108],[170,108]].forEach(([x,y])=>{g.beginPath();g.arc(x,y,3,0,7);g.fill();});
+      g.strokeStyle=HAIR[seed%5];g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(64,82);g.quadraticCurveTo(86,70,108,80);g.moveTo(148,80);g.quadraticCurveTo(170,70,192,82);g.stroke();
+      g.strokeStyle='rgba(120,70,50,.55)';g.lineWidth=4;g.beginPath();g.moveTo(128,120);g.lineTo(120,150);g.lineTo(132,152);g.stroke();
+      g.fillStyle='#8a3b3b';if(open){g.beginPath();g.ellipse(128,182,24,15,0,0,7);g.fill();g.fillStyle='#fff';g.fillRect(110,170,36,5);}else{g.strokeStyle='#8a3b3b';g.lineWidth=6;g.beginPath();g.arc(128,160,28,.25*Math.PI,.75*Math.PI);g.stroke();}
+      if(seed%3===0){g.strokeStyle=HAIR[seed%5];g.lineWidth=14;g.beginPath();g.arc(128,150,58,.15*Math.PI,.85*Math.PI);g.stroke();}
+      const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;}
+    function label(text,col){const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');g.fillStyle='rgba(5,10,22,.82)';g.beginPath();g.roundRect(8,12,496,72,36);g.fill();g.strokeStyle=col;g.lineWidth=3;g.stroke();
+      g.direction='rtl';g.textAlign='center';g.fillStyle='#fff';g.font='800 40px "IBM Plex Sans Arabic",system-ui,sans-serif';g.fillText(text,256,62);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;
+      const s=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthTest:false}));s.scale.set(2.6,.49,1);return s;}
+    const handTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.font='96px serif';g.textAlign='center';g.fillText('✋',64,100);return new T.CanvasTexture(c);})();
+    const SEATS={},pick=[];
+    function person(id,name,c1,seed,boss){const g=new T.Group();const body=new T.MeshStandardMaterial({color:c1,metalness:.2,roughness:.45,emissive:c1,emissiveIntensity:.15});
+      add(new T.CylinderGeometry(.3,.38,.8,20),body,0,1.02,0,g);add(new T.SphereGeometry(.38,20,12,0,Math.PI*2,0,Math.PI/2),body,0,1.36,0,g).scale.set(1,.45,.8);
+      const skin=std(new T.Color(SK[seed%5]).getHex(),0,.7);const head=add(new T.SphereGeometry(.27,24,18),skin,0,1.72,0,g);
+      add(new T.SphereGeometry(.285,24,12,0,Math.PI*2,0,Math.PI*.45),std(new T.Color(HAIR[seed%5]).getHex(),0,.8),0,1.75,-.02,g);
+      const f0=faceTex(seed,false),f1=faceTex(seed,true);const face=add(new T.PlaneGeometry(.42,.42),new T.MeshBasicMaterial({map:f0,transparent:true}),0,1.7,.255,g);
+      if(boss){add(new T.ConeGeometry(.16,.18,5),std(0xf6e27a,.9,.2,0x7a5a10,.6),0,2.06,0,g);}
+      const lb=label(name,c1);lb.position.set(0,2.35,0);g.add(lb);const hs=new T.Sprite(new T.SpriteMaterial({map:handTex,transparent:true,depthTest:false}));hs.scale.set(.5,.5,1);hs.position.set(.45,2.2,0);hs.visible=false;g.add(hs);
+      g.userData={id,face,f0,f1,hs,head};g.traverse(o=>{if(o.isMesh){o.userData.id=id;pick.push(o);}});return g;}
+    function chair(x,z,ry,boss){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);const m=boss?std(0x6b4e12,.6,.3,0x3a2a06,.4):std(0x1f2740,.4,.4);
+      add(new T.BoxGeometry(.85,.12,.8),m,0,.62,0,g);add(new T.BoxGeometry(.85,1.1,.12),m,0,1.15,-.42,g);add(new T.CylinderGeometry(.05,.05,.6,8),std(0x9aa7b8,.9,.2),0,.3,0,g);return g;}
+    const S=staff(),per=Math.ceil(S.length/2),zs=k=>-3.9+k*(7.8/(per-1||1));
+    S.forEach((a,i)=>{const side=i<per?-1:1,k=i<per?i:i-per,x=side*2.15,z=zs(k),ry=side<0?Math.PI/2:-Math.PI/2;const ch=chair(x,z,ry,false);ch.traverse(o=>{if(o.isMesh){o.userData.id=a.id;pick.push(o);}});
+      const[c1]=hue(a.id);const p=person(a.id,a.name,new T.Color(c1).getHex(),i*7+3,false);p.position.set(0,0,-.05);p.visible=false;ch.add(p);SEATS[a.id]={ch,p};});
+    const bc=chair(0,6.6,Math.PI,true),boss=person('boss','الرئيس شيبان',0xf6c84a,2,true);boss.position.set(0,0,-.05);bc.add(boss);
+    /* camera orbit: drag to turn 360°, pinch or wheel to zoom; idle slow drift */
+    let yaw=0.3,pitch=.38,dist=11.5,last=performance.now(),idleAt=0,talking=null,dirty=true,run=false,vis=true;
+    const place=()=>{cam.position.set(Math.sin(yaw)*Math.cos(pitch)*dist,1.2+Math.sin(pitch)*dist,Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(0,1.8,-2.5);};
+    function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;ren.setPixelRatio(Math.min(devicePixelRatio||1,2,Math.sqrt(2.4e6/(w*h))));ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();dirty=true;kick();}
+    new ResizeObserver(size).observe(stage);
+    function frame(now){run=false;const hall=document.getElementById('tkHall');if(!hall||hall.hidden)return;const dt=Math.min(.05,(now-last)/1000);last=now;
+      if(now-idleAt>6000){yaw+=dt*.06;dirty=true;}
+      Object.values(SEATS).forEach(({p})=>{const u=p.userData;if(!p.visible)return;if(u.hs.visible){u.hs.position.y=2.2+Math.sin(now/220)*.05;dirty=true;}});
+      if(talking&&SEATS[talking]){const u=SEATS[talking].p.userData,o=Math.sin(now/90)>0;u.face.material.map=o?u.f1:u.f0;u.head.position.y=1.72+Math.abs(Math.sin(now/180))*.03;dirty=true;}
+      if(dirty){place();ren.render(scene,cam);dirty=false;}kick();}
+    function kick(){if(!run){run=true;requestAnimationFrame(frame);}}
+    let pts=new Map(),pd=null,pinch=null,lpT=0,lpDone=false;
+    const ray=new T.Raycaster(),v2=new T.Vector2();
+    function hit(e){const r=cv.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(v2,cam);const h=ray.intersectObjects(pick,false)[0];return h&&h.object.userData.id;}
+    cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});idleAt=performance.now();if(pts.size===2){const[a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:dist};pd=null;clearTimeout(lpT);return;}
+      pd={x:e.clientX,y:e.clientY,yaw,pitch,mv:false};lpDone=false;const id=hit(e);clearTimeout(lpT);if(id&&id!=='boss'&&M.seated.includes(id))lpT=setTimeout(()=>{lpDone=true;card(id);},550);});
+    cv.addEventListener('pointermove',e=>{if(pts.has(e.pointerId))pts.set(e.pointerId,{x:e.clientX,y:e.clientY});idleAt=performance.now();
+      if(pinch&&pts.size===2){const[a,b]=[...pts.values()];dist=Math.max(5,Math.min(13.5,pinch.z*pinch.d/Math.hypot(a.x-b.x,a.y-b.y)));dirty=true;kick();return;}
+      if(pd){const dx=e.clientX-pd.x,dy=e.clientY-pd.y;if(Math.abs(dx)+Math.abs(dy)>6){pd.mv=true;clearTimeout(lpT);}if(pd.mv){yaw=pd.yaw-dx*.008;pitch=Math.max(.08,Math.min(1.25,pd.pitch+dy*.005));dirty=true;kick();}}});
+    const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;};
+    cv.addEventListener('pointerup',e=>{up(e);clearTimeout(lpT);const d=pd;pd=null;if(!d||d.mv||lpDone)return;const id=hit(e);if(!id||id==='boss')return;M.seated.includes(id)?speak(id):invite(id);});
+    cv.addEventListener('pointercancel',e=>{up(e);pd=null;clearTimeout(lpT);});
+    cv.addEventListener('wheel',e=>{e.preventDefault();dist=Math.max(5,Math.min(13.5,dist*(e.deltaY>0?1.08:.92)));dirty=true;kick();},{passive:false});
+    H3={sync(){S.forEach(a=>{const s=SEATS[a.id],on=M.seated.includes(a.id);s.p.visible=on;s.p.userData.hs.visible=on&&hands.has(a.id);
+        s.ch.traverse(o=>{if(o.isMesh&&!s.p.children.includes(o)&&o.parent===s.ch)o.material.emissiveIntensity=on?.25:0;});});dirty=true;kick();},
+      talk(id,on){if(!on&&talking&&SEATS[talking]){const u=SEATS[talking].p.userData;u.face.material.map=u.f0;u.head.position.y=1.72;}talking=on?id:null;dirty=true;kick();},
+      screen,wake(){size();screen();kick();}};
+    size();screen();H3.sync();}
   function build(){if(document.getElementById('tkHall'))return;C().style();const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
     const d=document.createElement('div');d.id='tkHall';d.className='tkh';d.hidden=true;d.setAttribute('role','dialog');d.setAttribute('aria-label','قاعة الاجتماعات');
     d.innerHTML=`<div class="tkh-top"><span class="tkc-orb gold"></span><div><b>قاعة الاجتماعات</b><small id="tkhCount"></small></div>
@@ -5001,14 +5093,14 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
     ['pointerup','pointercancel','pointerleave'].forEach(ev=>stg.addEventListener(ev,()=>clearTimeout(lp)));
     stg.addEventListener('click',e=>{if(lpd){lpd=false;return;}const c=$('#tkhStage .tkh-card');if(c&&!e.target.closest('.tkh-card'))c.remove();const s=e.target.closest('.tkh-ch');if(!s||!s.dataset.id)return;M.seated.includes(s.dataset.id)?speak(s.dataset.id):invite(s.dataset.id);});
     $('#tkhAll').onclick=async()=>{for(const id of [...hands])await speak(id);};
-    addEventListener('resize',()=>{if(!d.hidden)layout();});}
+    addEventListener('resize',()=>{if(!d.hidden)layout();});init3d($('#tkhStage'));}
   const $h=s=>document.querySelector('#tkHall '+s);
   const log=()=>$h('#tkhLog');
   const note=t=>{const p=document.createElement('div');p.className='tkc-s';p.textContent=t;log().appendChild(p);log().scrollTop=log().scrollHeight;};
-  const line=(who,t,cls)=>{C().bubble(log(),cls||'tkc-b',t,who);M.log.push({who,t});save();};
+  const line=(who,t,cls)=>{C().bubble(log(),cls||'tkc-b',t,who);M.log.push({who,t});save();if(H3)H3.screen();};
 
   /* the table and one chair per bot; the president at the near end */
-  function layout(){const st=$h('#tkhStage'),W=st.clientWidth,H=st.clientHeight,cx=W/2,y0=H*.3,y1=H*.83,wt=Math.min(W*.26,170),wb=Math.min(W*.5,320);
+  function layout(){if(H3)H3.sync();const st=$h('#tkhStage'),W=st.clientWidth,H=st.clientHeight,cx=W/2,y0=H*.3,y1=H*.83,wt=Math.min(W*.26,170),wb=Math.min(W*.5,320);
     const T=$h('#tkhTable');T.style.left=(cx-wb/2)+'px';T.style.top=y0+'px';T.style.width=wb+'px';T.style.height=(y1-y0)+'px';T.style.clipPath=`polygon(${(wb-wt)/2}px 0,${(wb+wt)/2}px 0,100% 100%,0 100%)`;
     const S=staff(),per=Math.ceil(S.length/2);
     S.forEach((a,i)=>{let el=st.querySelector('.tkh-ch[data-id="'+a.id+'"]');if(!el){const[c1,c2]=hue(a.id);el=document.createElement('div');el.className='tkh-ch';el.dataset.id=a.id;el.style.setProperty('--c1',c1);el.style.setProperty('--c2',c2);
@@ -5032,7 +5124,7 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
     I.value='';if(!M.title){M.title=q.slice(0,60);$h('#tkhTitle').value=M.title;}line('الرئيس شيبان',q,'tkc-u');$h('#tkhTopic').textContent=q;
     M.seated.forEach(id=>hands.add(id));layout();hands_();note('رفع الحاضرون أيديهم ✋ — اضغط على كرسي من تريد ليجيب.');}
   function transcript(n){return M.log.slice(-(n||16)).map(x=>(x.who?x.who+': ':'')+x.t).join('\n');}
-  async function speak(id){if(busy)return;busy=true;hands.delete(id);hands_();const el=$h('.tkh-ch[data-id="'+id+'"]');el&&el.classList.add('talk');layout();
+  async function speak(id){if(busy)return;busy=true;hands.delete(id);hands_();const el=$h('.tkh-ch[data-id="'+id+'"]');el&&el.classList.add('talk');if(H3)H3.talk(id,true);layout();
     const a=C().agent(id),others=M.seated.filter(x=>x!==id).map(x=>C().agent(x).name).join('، ')||'لا أحد';
     const ctx='أنت الآن في قاعة الاجتماعات يرأسها الرئيس شيبان. عنوان الاجتماع: '+(M.title||'—')+'. الحاضرون معك: '+others+'. تكلّم فقط حين يمنحك الرئيس الكلمة، وقد منحك إياها الآن. أجب بإيجاز (حتى 6 أسطر) بما يخص دورك وبالأرقام المتوفرة، ويمكنك البناء على كلام الحاضرين أو الاعتراض عليه بأدلة. لا تحيِّ الرئيس مرة أخرى إن كنت حيّيته في المحضر.';
     const p=document.createElement('div');p.className='tkc-cy';log().appendChild(p);log().scrollTop=log().scrollHeight;const stop=C().cipher(p);
@@ -5042,7 +5134,7 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
       else{const t=(r.text||'').replace(/^\s*CMD:.*$/m,'').trim()||'—';line(a.name,t+(r.cut?' …':''));C().VOICE.say(t,pitch(id));
         const m=(r.text||'').match(/^\s*CMD:\s*([\w-]+)\s*$/m);if(m&&C().CMDS[m[1]])C().offer(log(),m[1]);}}
     catch(_){stop();p.remove();note('تعذر الاتصال.');}
-    finally{el&&el.classList.remove('talk');busy=false;}}
+    finally{el&&el.classList.remove('talk');if(H3)H3.talk(id,false);busy=false;}}
   async function end(){if(!M.log.length){note('لا يوجد محضر لحفظه بعد.');return;}if(!M.title)M.title='اجتماع '+new Date(M.at).toLocaleDateString('ar-SA-u-ca-gregory');
     note('مدير القاعة يكتب نتائج الاجتماع…');const p=document.createElement('div');p.className='tkc-cy';log().appendChild(p);const stop=C().cipher(p);
     try{const r=await C().gen(C().persona('meet','اكتب محضرًا ختاميًا لاجتماع ترأسه الرئيس شيبان. العنوان: '+M.title+'. الحاضرون: '+M.seated.map(x=>C().agent(x).name).join('، ')+'. اكتب بأسطر قصيرة: القرارات، المهام وصاحب كل مهمة، النقاط المعلّقة. لا تضف شيئًا لم يرد في المحضر.'),
@@ -5056,8 +5148,8 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
     st.appendChild(v);}
   function start(m){M=m;hands=new Set();save();$h('#tkhLog').innerHTML='';$h('#tkhTitle').value=M.title||'';$h('#tkhTopic').textContent='بانتظار جدول أعمال الرئيس';
     if(M.log.length)M.log.slice(-12).forEach(x=>x.who?C().bubble(log(),x.who==='الرئيس شيبان'?'tkc-u':'tkc-b',x.t,x.who):note(x.t));else note('أهلًا بالرئيس شيبان. اضغط على الكرسي الفارغ لاستدعاء صاحبه، واضغط على كرسي الحاضر ليجيب، واضغط مطولًا عليه لإحصائياته أو مغادرته.');
-    dock();layout();hands_();}
-  function open(){build();C().market();const d=document.getElementById('tkHall');d.hidden=false;document.documentElement.classList.add('tk-lock');
+    dock();layout();hands_();if(H3)H3.screen();}
+  function open(){build();C().market();const d=document.getElementById('tkHall');d.hidden=false;setTimeout(()=>{if(H3)H3.wake();},60);document.documentElement.classList.add('tk-lock');
     if(!M){let cur=null;try{cur=JSON.parse(LS.g('tk-meeting-cur')||'null');}catch(_){}start(cur&&cur.id?cur:fresh());}else{dock();requestAnimationFrame(layout);}}
   window.TKHALL={open,invite:id=>{if(!M)open();invite(id);},leave:id=>leave(id),index:()=>IDX.all()};
 })();
@@ -9050,5 +9142,5 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
   window.TIKO_AGENT={start,stop,tools,_conf:conf};
 })();
 
-</script><script>(function(){var B='5a279bc00d',hid=0,last=0;function chk(){var now=Date.now();if(now-last<30000)return;last=now;fetch('./?nc='+now,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var B='([0-9a-f]{10})'/);if(m&&m[1]!==B){var k='wv-upd-'+m[1],n=0;try{n=+sessionStorage.getItem(k)||0;sessionStorage.setItem(k,n+1);}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){});}chk();document.addEventListener('visibilitychange',function(){if(document.hidden){hid=Date.now();}else if(hid&&Date.now()-hid>20000){chk();}});addEventListener('pageshow',function(e){if(e.persisted)chk();});addEventListener('focus',function(){if(hid&&Date.now()-hid>20000)chk();});})();</script></body>
+</script><script>(function(){var B='c36652d7f8',hid=0,last=0;function chk(){var now=Date.now();if(now-last<30000)return;last=now;fetch('./?nc='+now,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var B='([0-9a-f]{10})'/);if(m&&m[1]!==B){var k='wv-upd-'+m[1],n=0;try{n=+sessionStorage.getItem(k)||0;sessionStorage.setItem(k,n+1);}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){});}chk();document.addEventListener('visibilitychange',function(){if(document.hidden){hid=Date.now();}else if(hid&&Date.now()-hid>20000){chk();}});addEventListener('pageshow',function(e){if(e.persisted)chk();});addEventListener('focus',function(){if(hid&&Date.now()-hid>20000)chk();});})();</script></body>
 </html>
