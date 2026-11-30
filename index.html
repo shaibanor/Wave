@@ -8066,6 +8066,11 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
   const fmt=v=>v==null||!isFinite(v)?'—':(v>=1000?v.toLocaleString('en-US',{maximumFractionDigits:0}):v>=10?v.toFixed(2):v>=1?v.toFixed(3):v.toPrecision(4));
   const pc=v=>v==null||!isFinite(v)?'—':'⁦'+(v>=0?'+':'')+v.toFixed(2)+'%⁩';
   const EN=()=>document.documentElement.classList.contains('lang-en'),L=(ar,en)=>EN()?en:ar;
+  /* Data age as relative time ("4 hr ago") with the exact Riyadh time in the tooltip, instead of a raw UTC stamp. */
+  const AGO=iso=>{const t=Date.parse(iso||'');if(!isFinite(t))return esc(String(iso||'').slice(11,16));const s=(t-Date.now())/1e3,a=Math.abs(s);let txt;
+    try{txt=a<60?L('الآن','just now'):new Intl.RelativeTimeFormat(EN()?'en':'ar-u-nu-latn',{numeric:'auto',style:'short'}).format(...(a<3600?[Math.round(s/60),'minute']:a<86400?[Math.round(s/3600),'hour']:[Math.round(s/86400),'day']));}catch(e){return esc(String(iso).slice(11,16))+'Z';}
+    let full='';try{full=new Date(t).toLocaleString(EN()?'en-GB':'ar-SA-u-nu-latn-ca-gregory',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Riyadh'})+L(' بتوقيت الرياض',' Riyadh time');}catch(e){}
+    return `<time datetime="${esc(iso)}" title="${esc(full)}">${esc(txt)}</time>`;};
   const CUR={sa:['ريال','SAR'],us:['دولار','USD'],cx:['دولار','USD']},MKT={sa:['السوق السعودي','Saudi market'],us:['الأسهم الأمريكية','US stocks'],cx:['العملات المشفرة','Crypto']},M2=(o,k)=>L(o[k][0],o[k][1]);
   let NAMES=null;const nm=a=>a.ext?a.name:(EN()&&NAMES&&NAMES[a.name]||(EN()&&/[؀-ۿ]/.test(a.name)?a.id:a.name));
   async function names(){if(NAMES||!EN())return;const j=await getJSON(`${RAW}pro/i18n_en.json`);const n=(j&&j.names)||{};NAMES=Array.isArray(n)?Object.fromEntries(n):n;}
@@ -8514,7 +8519,7 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
       <div class="rl-bar"><i class="rl-stop"></i><i class="rl-buy"></i><i class="rl-tgt"></i><i class="rl-cur"></i></div><div class="rl-st"></div></div>`;};
   function card(r,main){const small=r.N<8,N=esc(nm(r.a)),x=r.a;
     const sub=x.gold?`${r.src==='PAXG'?L('سعر لحظي عبر PAXG/USDT في بايننس (يتبع الأونصة)','Live via PAXG/USDT on Binance (tracks the ounce)'):L('بيانات العقود الآجلة','futures data')}`
-      :x.ext?(x.pro==='cx'?`Binance · ${esc(x.sym||x.id+'USDT')}${x.qv?` · ${L('حجم 24س','24h vol')} <bdi dir="ltr">$${(x.qv/1e6).toFixed(0)}M</bdi>`:''}`:`${esc(x.id)} · ${M2(MKT,x.pro)} · ${L('خارج المنصة · بيانات','outside the platform · data')} <bdi dir="ltr">${esc((r.asOf||'').slice(11,16))}Z</bdi>`)
+      :x.ext?(x.pro==='cx'?`Binance · ${esc(x.sym||x.id+'USDT')}${x.qv?` · ${L('حجم 24س','24h vol')} <bdi dir="ltr">$${(x.qv/1e6).toFixed(0)}M</bdi>`:''}`:`${esc(x.id)} · ${M2(MKT,x.pro)} · ${L('خارج المنصة · بيانات','outside the platform · data')} <bdi>${AGO(r.asOf)}</bdi>`)
       :`${esc(x.id)} · ${x.pro==='ix'?L('السلع','Commodities'):M2(MKT,x.pro)}${r.live?'':L(' · بيانات غير لحظية',' · not live')}`;
     const link=x.gold||x.pro==='ix'?(x.sym?`<a class="rd-btn" href="https://www.binance.com/en/trade/PAXG_USDT" target="_blank" rel="noopener">${L('افتح في بايننس','Open on Binance')} ↗</a>`:`<button type="button" class="rd-btn" data-open="${esc(x.id)}">${L('افتح الشارت','Open chart')}</button>`)
       :x.ext?(x.pro==='cx'?`<a class="rd-btn" href="https://www.binance.com/en/trade/${esc(x.id)}_USDT" target="_blank" rel="noopener">${L('افتح في بايننس','Open on Binance')} ↗</a>`
@@ -9142,5 +9147,5 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
   window.TIKO_AGENT={start,stop,tools,_conf:conf};
 })();
 
-</script><script>(function(){var B='c36652d7f8',hid=0,last=0;function chk(){var now=Date.now();if(now-last<30000)return;last=now;fetch('./?nc='+now,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var B='([0-9a-f]{10})'/);if(m&&m[1]!==B){var k='wv-upd-'+m[1],n=0;try{n=+sessionStorage.getItem(k)||0;sessionStorage.setItem(k,n+1);}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){});}chk();document.addEventListener('visibilitychange',function(){if(document.hidden){hid=Date.now();}else if(hid&&Date.now()-hid>20000){chk();}});addEventListener('pageshow',function(e){if(e.persisted)chk();});addEventListener('focus',function(){if(hid&&Date.now()-hid>20000)chk();});})();</script></body>
+</script><script>(function(){var B='e487543315',hid=0,last=0;function chk(){var now=Date.now();if(now-last<30000)return;last=now;fetch('./?nc='+now,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var B='([0-9a-f]{10})'/);if(m&&m[1]!==B){var k='wv-upd-'+m[1],n=0;try{n=+sessionStorage.getItem(k)||0;sessionStorage.setItem(k,n+1);}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){});}chk();document.addEventListener('visibilitychange',function(){if(document.hidden){hid=Date.now();}else if(hid&&Date.now()-hid>20000){chk();}});addEventListener('pageshow',function(e){if(e.persisted)chk();});addEventListener('focus',function(){if(hid&&Date.now()-hid>20000)chk();});})();</script></body>
 </html>
