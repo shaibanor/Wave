@@ -9,11 +9,22 @@ jobs:
       - env:
           K: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          [ -n "$K" ] && echo "KEY_SET len=${#K}" || echo "KEY_MISSING"
-          code=$(curl -s -o r.json -w "%{http_code}" -H "x-goog-api-key: $K" -H 'Content-Type: application/json' \
-            "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent" \
-            -d '{"contents":[{"parts":[{"text":"reply with the single word OK"}]}]}')
-          echo "HTTP $code"
-          curl -s -H "x-goog-api-key: $K" "https://generativelanguage.googleapis.com/v1beta/models?pageSize=100" | python3 -c "import json,sys;j=json.load(sys.stdin);print('MODELS',' '.join(m['name'].split('/')[-1] for m in j.get('models',[]) if 'generateContent' in m.get('supportedGenerationMethods',[])))"
-          for M in gemini-3.5-flash gemini-3.1-flash-lite gemini-flash-latest; do c=$(curl -s -o m.json -w "%{http_code}" -H "x-goog-api-key: $K" -H 'Content-Type: application/json' "https://generativelanguage.googleapis.com/v1beta/models/$M:generateContent" -d '{"contents":[{"parts":[{"text":"قل نعم فقط"}]}]}'); echo "TRY $M $c $(head -c 160 m.json | tr '\n' ' ')"; done
-          python3 -c "import json;j=json.load(open('r.json'));print('REPLY',(j.get('candidates') or [{}])[0].get('content',{}).get('parts',[{}])[0].get('text','')[:40] if 'candidates' in j else 'ERR '+str(j.get('error',{}).get('message',''))[:200])"
+          python3 - <<'PY'
+          import json,os,time,urllib.request
+          K=os.environ['K']
+          def call(m,search,think):
+              body={"systemInstruction":{"parts":[{"text":"أجب بالعربية باختصار"}]},"contents":[{"role":"user","parts":[{"text":"ما آخر سعر تقريبي للبيتكوين اليوم؟ أجب في سطرين"}]}],"generationConfig":{"maxOutputTokens":1500}}
+              if think is not None: body["generationConfig"]["thinkingConfig"]={"thinkingBudget":think}
+              if search: body["tools"]=[{"google_search":{}}]
+              r=urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent",data=json.dumps(body).encode(),headers={"Content-Type":"application/json","x-goog-api-key":K})
+              t=time.time()
+              try:
+                  j=json.load(urllib.request.urlopen(r,timeout=90));c=j["candidates"][0];txt="".join(p.get("text","") for p in c["content"]["parts"] if not p.get("thought"))
+                  u=j.get("usageMetadata",{})
+                  return f"200 {time.time()-t:.1f}s finish={c.get('finishReason')} thoughts={u.get('thoughtsTokenCount')} out={u.get('candidatesTokenCount')} | {txt[:80]!r}"
+              except urllib.error.HTTPError as e:
+                  return f"{e.code} {time.time()-t:.1f}s {e.read()[:160]!r}"
+          for m in ["gemini-flash-latest","gemini-3.5-flash","gemini-flash-lite-latest","gemini-2.5-flash-lite","gemini-3.1-flash-lite"]:
+              for s,th in [(True,None),(True,0),(False,0)]:
+                  print("RES",m,"search" if s else "plain","think="+str(th),call(m,s,th),flush=True)
+          PY
