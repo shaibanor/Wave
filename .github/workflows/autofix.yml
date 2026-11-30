@@ -1,0 +1,40 @@
+name: autofix
+on:
+  schedule:
+    - cron: '23 */2 * * *'
+  workflow_dispatch:
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: autofix
+jobs:
+  heal:
+    runs-on: ubuntu-latest
+    steps:
+      - name: re-run failed or overdue jobs (the same thresholds the system radar uses)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import json,os,urllib.request,datetime as D
+          T=os.environ['GH_TOKEN'];R=os.environ['REPO'];now=D.datetime.now(D.timezone.utc)
+          H={'Authorization':'Bearer '+T,'Accept':'application/vnd.github+json'}
+          def get(u):return json.load(urllib.request.urlopen(urllib.request.Request('https://api.github.com/repos/'+R+u,headers=H),timeout=30))
+          JOBS={'pro-data':8,'optimize':192,'guard':30,'intraday':10,'agent-log':5,'health':13,'daily-report':30,'voice':192}
+          sent=0
+          for w,mx in JOBS.items():
+              runs=get(f'/actions/workflows/{w}.yml/runs?per_page=10').get('workflow_runs',[])
+              if not runs: continue
+              last=runs[0];ok=[r for r in runs if r['conclusion']=='success']
+              if last['status']!='completed': continue
+              age=lambda r:(now-D.datetime.fromisoformat(r['created_at'].replace('Z','+00:00'))).total_seconds()/3600
+              failed=last['conclusion'] in ('failure','timed_out')
+              stale=(not ok) or age(ok[0])>mx
+              recent=age(last)<3
+              if (failed or stale) and not recent and sent<4:
+                  q=urllib.request.Request(f'https://api.github.com/repos/{R}/actions/workflows/{w}.yml/dispatches',data=b'{"ref":"main"}',headers={**H,'Content-Type':'application/json'},method='POST')
+                  urllib.request.urlopen(q,timeout=30);sent+=1;print('re-run',w,'failed' if failed else 'overdue')
+              else: print('ok',w)
+          PY

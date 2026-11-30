@@ -58,7 +58,12 @@ def pick_model():
         try:
             _post('تجربة', m, {'stability': 0.5, 'similarity_boost': 0.9}, None); MODEL = m; print('model', m); return
         except urllib.error.HTTPError as e:
-            print('model', m, 'not usable:', e.code, e.read()[:160].decode(errors='ignore'))
+            body = e.read()[:400].decode(errors='ignore')
+            print('model', m, 'not usable:', e.code, body[:160])
+            if 'quota_exceeded' in body:
+                # monthly voice credits are used up: skip quietly, the clips come back after the reset
+                print('voice credits used up; clips skipped until the monthly reset')
+                raise SystemExit(0)
     raise SystemExit('No usable model.')
 
 
