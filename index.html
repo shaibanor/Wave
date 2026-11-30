@@ -2134,6 +2134,9 @@ html.tk-lock #rdAv,html.tk-lock #rdAvL,html.tk-lock #tkGuide,html.tk-lock #tkAge
 html{-webkit-tap-highlight-color:transparent}
 :is(button,[role=button],.o3-stage,.rt-stage,.tk3d,.o3-office,.o3-ostage,.lkx,.rt-gate,.hq-ctl,.bot-fab,#langTog,#themeTog,#bgTog,.qx-card,.vx-box,.cph){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html.locked :is(#tkAgent,.bot-fab){display:none!important}
+.agl-dec{display:flex;gap:8px;margin:8px 0}.agl-dec button{flex:1;border-radius:10px;padding:8px;font:700 13px inherit;cursor:pointer;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:#e6eefb}
+.agl-dec button[data-agld="ok"]{border-color:rgba(0,229,153,.55);color:#7dffc8}.agl-dec button[data-agld="no"]{border-color:rgba(255,107,107,.55);color:#ffb0b0}
+.agl-dec button.on[data-agld="ok"]{background:rgba(0,229,153,.18)}.agl-dec button.on[data-agld="no"]{background:rgba(255,107,107,.18)}
 .qx-card{position:relative;display:flex;align-items:center;gap:12px;width:min(520px,calc(100% - 32px));margin:6px auto 18px;padding:16px 18px;border-radius:14px;border:1px solid rgba(60,255,154,.45);background:#000;color:#D6FFE8;overflow:hidden;cursor:pointer;text-align:start;box-shadow:0 0 24px rgba(60,255,154,.18),inset 0 0 20px rgba(60,255,154,.08);font-family:var(--f-body)}
 .qx-card canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.45}
 .qx-card::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 2px,rgba(0,0,0,.3) 2px 3px),linear-gradient(90deg,rgba(0,0,0,.85),rgba(0,0,0,.45));pointer-events:none}
@@ -4749,7 +4752,8 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
    in this browser; live web search (Google Search grounding); per-bot memory and the owner's standing orders kept
    on this device; voice in and out with the browser's own speech engines. Tasks run only on the owner's tap. */
 (function(){
-  const MODELS=['gemini-flash-latest','gemini-3.5-flash','gemini-flash-lite-latest'],API=m=>'https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent';
+  /* free-tier models that answered fastest in the owner's key test (30 Nov 2026); thinking off where the model accepts it */
+  const MODELS=[['gemini-3-flash-preview',1],['gemini-3.1-flash-lite',1],['gemini-3.5-flash-lite',0],['gemini-flash-latest',1]],API=m=>'https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent';
   const LS={g(k){try{return localStorage.getItem(k);}catch(_){return null;}},s(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v);}catch(_){}}};
   const KEY={get:()=>LS.g('tk-gem')||'',set:v=>LS.s('tk-gem',v?v.trim():null)};
   const CMDS={'pro-data':'تحديث الأسعار والأخبار','resync':'سد فجوات الشموع','intraday':'تحديث السعر اللحظي','qa':'فحص الجودة','health':'فحص صحة الموقع',
@@ -4771,28 +4775,46 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
   function officeText(){const o=document.querySelector('.o3-office[data-office]');if(!o)return'';const c=o.cloneNode(true);c.querySelectorAll('button,svg,script,style,.tkc-open,.tkh-open').forEach(n=>n.remove());return c.textContent.replace(/\s+/g,' ').trim().slice(0,2500);}
   let REV=null,REVt=0;const review=()=>{if(Date.now()-REVt<6e5)return;REVt=Date.now();fetch('pro/prof_review.json?v='+Math.floor(Date.now()/6e5),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j)REV=j;}).catch(()=>{});};
   function persona(id,extra){review();const a=agent(id),g=ORD.get(),own=ORD.get(id);return[
-    `أنت «${a.name}» (${a.en||''})، من فريق برج منصة تيكو لتحليل الأسواق${a.office?'، ومكانك '+a.office:''}.`,
+    `أنت «${id==='meet'?'مدير قاعة الاجتماعات':a.name}» (${a.en||''})، من فريق برج منصة تيكو لتحليل الأسواق${a.office?'، ومكانك '+a.office:''}.`,
     'من يحادثك هو الرئيس شيبان: مؤسس المنصة وقائد كل البوتات، وهو وحده من يصل إليكم ويعطي التعليمات. أوامره نافذة وتُؤخذ بجدية تامة، وتلتزم بها في كل رد دون أن يكررها.',
     'في أول رد لك في كل محادثة ابدأ بتحية قصيرة لائقة بالرئيس شيبان، ثم ادخل في الجواب مباشرة.',
     'أجب بالعربية الفصحى المختصرة الواضحة، بصيغة المتكلم كأنك هذا البوت. لا تضف أي تنبيه أو إخلاء مسؤولية من نوع «ليست توصية استثمارية» أو «للأغراض التعليمية»، فالرئيس يعرف ذلك.',
-    'عندك بحث مباشر في الإنترنت: استخدمه لأي سؤال عن الأسواق أو الأخبار أو الأحداث أو أي معلومة خارج المنصة، واذكر المصدر باختصار. لا تخترع رقمًا أو مصدرًا، وإن لم تتأكد فقل ذلك.',
+    'مصدر أرقامك هو بيانات المنصة المحدثة أدناه وتقرير البروفيسور اليومي الذي يبحث في الإنترنت. لا تذكر أي سعر أو رقم من ذاكرتك أبدًا؛ إن لم يكن الرقم في البيانات فقل إنه غير متوفر الآن واقترح تكليف البروفيسور بالبحث عنه.',
     a.role?'دورك: '+a.role:'',(a.tasks||[]).length?'مهامك: '+a.tasks.join('، ')+'.':'',
     id==='prof'?'أنت المدقق الأعلى: حين يُعرض عليك تحليل أو توصية فقرر بوضوح «معتمد» أو «مرفوض» مع السبب والأدلة. تابع السيولة والزخم وتدفقات العملات الرقمية والأحداث الكبرى، وابحث في المصادر الخارجية قبل الحكم.':'',
     g?'أوامر الرئيس الدائمة لكل البوتات: '+g:'',own?'أوامر الرئيس الدائمة لك أنت: '+own:'',
     'إن كان تشغيل مهمة من مهام المنصة هو الحل، فاختم ردك بسطر مستقل: CMD: <اسم المهمة> من هذه القائمة فقط: '+Object.entries(CMDS).map(([k,v])=>k+' ('+v+')').join('، ')+'.',
-    status(id)?'حالتك الآن في المنصة:\n'+status(id):'',REV&&(id==='prof'||id==='mgr')?'آخر تقرير تدقيق للبروفيسور ('+(REV.date||'')+'): '+JSON.stringify({audit:REV.audit,reviews:REV.reviews,markets:REV.markets,self_score:REV.self_score}).slice(0,3000):'',extra||''].filter(Boolean).join('\n');}
+    status(id)?'حالتك الآن في المنصة:\n'+status(id):'',MKT||'',REV&&(id==='prof'||id==='mgr')?'آخر تقرير تدقيق للبروفيسور ('+(REV.date||'')+'): '+JSON.stringify({audit:REV.audit,reviews:REV.reviews,markets:REV.markets,self_score:REV.self_score}).slice(0,3000):'',extra||''].filter(Boolean).join('\n');}
 
   /* ---------- the model call ---------- */
-  async function gen(sys,contents,opt){opt=opt||{};const mk=tools=>({systemInstruction:{parts:[{text:sys}]},contents:contents.slice(-20),generationConfig:{temperature:.6,maxOutputTokens:opt.max||1100},...(tools?{tools:[{google_search:{}}]}:{})});
-    const url=await relay(),k=KEY.get();if(!url&&!k)return{need:true};
-    const call=async body=>{if(url)return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});let r;
-      for(const m of MODELS){r=await fetch(API(m),{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify(body)});if(r.status!==503&&r.status!==404)break;}return r;};
-    let r=await call(mk(opt.search!==false));if(r.status===400&&opt.search!==false)r=await call(mk(false));
-    const j=await r.json().catch(()=>({}));
-    if(!r.ok){const m=(j.error&&j.error.message)||'';return{err:r.status===429?'تجاوزنا حد الاستخدام المجاني مؤقتًا، جرّب بعد دقيقة.':r.status===503?'خوادم Gemini مزدحمة الآن، جرّب بعد قليل.':r.status===400&&/API key/i.test(m)?'المفتاح غير صالح.':r.status===403?'المفتاح لا يملك صلاحية Gemini.':'تعذر الرد ('+r.status+')'};}
+  async function gen(sys,contents,opt){opt=opt||{};const mk=th=>({systemInstruction:{parts:[{text:sys}]},contents:contents.slice(-20),generationConfig:Object.assign({temperature:.6,maxOutputTokens:opt.max||2048},th?{thinkingConfig:{thinkingBudget:0}}:{})});
+    const url=await relay(),k=KEY.get();if(!url&&!k)return{need:true};await market();
+    let r,j={};
+    if(url){r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(mk(1))});j=await r.json().catch(()=>({}));}
+    else for(const[m,th]of MODELS){r=await fetch(API(m),{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify(mk(th))});
+      j=await r.json().catch(()=>({}));if(r.ok)break;if(!/^(400|404|429|500|503)$/.test(String(r.status)))break;}
+    if(!r.ok){const m=(j.error&&j.error.message)||'';return{err:r.status===429?'تجاوزنا حد الاستخدام المجاني مؤقتًا، جرّب بعد دقيقة.':r.status===503?'خوادم Gemini مزدحمة الآن، جرّب بعد قليل.':/API key/i.test(m)?'المفتاح غير صالح.':r.status===403?'المفتاح لا يملك صلاحية Gemini.':'تعذر الرد ('+r.status+')'};}
     const c=(j.candidates||[])[0]||{},t=((c.content||{}).parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('').trim();
-    const src=(((c.groundingMetadata||{}).groundingChunks)||[]).map(x=>x.web).filter(Boolean).slice(0,4).map(w=>({t:w.title||w.uri,u:w.uri}));
-    return{text:t.replace(/\n?.*(ليست توصية استثمارية|ليس توصية|لأغراض تعليمية|للأغراض التعليمية|إخلاء مسؤولية).*$/gm,'').trim(),src};}
+    return{text:t.replace(/\n?.*(ليست توصية استثمارية|ليس توصية|لأغراض تعليمية|للأغراض التعليمية|إخلاء مسؤولية|يرجى ملاحظة أن|يرجى العلم أن).*$/gm,'').replace(/\*\*/g,'').trim(),src:[],cut:c.finishReason==='MAX_TOKENS'};}
+
+  /* the platform's own fresh data, given to every bot so it never quotes prices from memory */
+  let MKT='',MKTt=0;async function market(){if(Date.now()-MKTt<3e5&&MKT)return MKT;MKTt=Date.now();
+    try{const[s,n]=await Promise.all(['pro/summary.json','pro/mnews.json'].map(f=>fetch(f+'?v='+Math.floor(Date.now()/3e5),{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({}))));
+      const A=(s&&s.a)||{},by={};Object.entries(A).forEach(([k,v])=>{(by[v.k]=by[v.k]||[]).push(k+' '+v.c+' ('+(v.ch>0?'+':'')+(+v.ch).toFixed(2)+'%)');});
+      const N=(n&&n.m)||{},hl=Object.entries(N).map(([k,v])=>k+': '+(v||[]).slice(0,4).map(x=>x.t).join(' | ')).join('\n');
+      MKT='أسعار المنصة المحدثة ('+(s.updated||'')+' UTC) — الإغلاق والتغير اليومي:\n'+Object.entries(by).map(([k,v])=>k+': '+v.join('، ')).join('\n')+(hl?'\nعناوين أخبار المنصة ('+(n.updated||'')+'):\n'+hl:'');}catch(_){}
+    return MKT;}
+
+  /* ---------- secret missions: private issues in wave-src that the professor's daily run carries out ---------- */
+  const GHR='https://api.github.com/repos/shaibanor/wave-src/issues',ghk=()=>LS.g('tk-gh')||'';
+  const MIS={async send(bot,text){const t=ghk();if(!t)return{msg:'التشغيل يحتاج مفتاح GitHub المحفوظ من زر FIX في مكتب المدير.'};
+      try{const r=await fetch(GHR,{method:'POST',headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json','Content-Type':'application/json'},
+        body:JSON.stringify({title:'مهمة سرية · '+bot.name+' · '+text.slice(0,60),body:'من: الرئيس شيبان\nالبوت المكلَّف: '+bot.name+' ('+bot.id+')\n\n'+text,labels:['mission']})});
+        if(r.status===201){const j=await r.json();return{ok:true,n:j.number};}
+        return{msg:r.status===401||r.status===403||r.status===404?'مفتاح GitHub الحالي لا يملك صلاحية المستودع الخاص wave-src. أضف له صلاحية Issues على wave-src.':'رفض GitHub الطلب ('+r.status+')'};}catch(_){return{msg:'تعذر الاتصال بـ GitHub'};}},
+    async list(){const t=ghk();if(!t)return null;try{const r=await fetch(GHR+'?labels=mission&state=all&per_page=15',{headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'}});if(!r.ok)return{err:r.status};
+      const I=await r.json();return Promise.all(I.map(async i=>{let last='';if(i.comments){try{const c=await fetch(i.comments_url+'?per_page=100',{headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'}}).then(x=>x.json());last=(c[c.length-1]||{}).body||'';}catch(_){}}
+        return{n:i.number,title:i.title.replace(/^مهمة سرية · /,''),state:i.state,at:i.created_at,last};}));}catch(_){return{err:0};}}};
 
   /* ---------- voice (browser engines, free) ---------- */
   const VOICE={on:LS.g('tk-voice')==='1',rec:null,
@@ -4847,8 +4869,9 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
       <div class="tkc-tools"><button type="button" class="tkc-ib" id="tkcMic" aria-label="تحدث">🎙</button><button type="button" class="tkc-ib" id="tkcSpk" aria-label="قراءة الردود بالصوت">🔊</button><button type="button" class="tkc-ib" id="tkcOrd" aria-label="الأوامر الدائمة">⚙</button><button type="button" class="tkc-ib" id="tkcClr" aria-label="بدء محادثة جديدة">↺</button><button type="button" class="tkc-ib" id="tkcX" aria-label="إغلاق">×</button></div></div>
       <div class="tkc-ord" id="tkcOrdBox" hidden><p>أوامرك الدائمة. يلتزم بها البوت في كل رد دون أن تكررها.</p><textarea id="tkcOrdAll" placeholder="لكل البوتات"></textarea><textarea id="tkcOrdOne" placeholder="لهذا البوت فقط"></textarea><button type="button" class="tkc-run" id="tkcOrdSave">حفظ الأوامر</button></div>
       <div class="tkc-key" id="tkcKey" hidden><p>لتفعيل المحادثة على هذا الجهاز الصق مفتاح Gemini. يُحفظ في متصفحك فقط.</p><input id="tkcKeyIn" type="password" autocomplete="off" placeholder="مفتاح Gemini"><button type="button" class="tkc-run" id="tkcKeySave">حفظ المفتاح</button></div>
+      <div class="tkc-ord" id="tkcMis" hidden><p>مهمة سرية يُنفّذها البروفيسور وفريقه في جولته اليومية: بحث خارج المنصة، أو بناء وتعديل. تُحفظ في المستودع الخاص فقط، والنتيجة تصلك هنا في «سجل المهام».</p><textarea id="tkcMisIn" placeholder="اكتب المهمة بالتفصيل"></textarea><div class="tkc-chips" style="padding:0"><button type="button" id="tkcMisSend">أرسل المهمة</button><button type="button" id="tkcMisList">📁 سجل المهام</button></div></div>
       <div class="tkc-log" id="tkcLog"></div>
-      <div class="tkc-chips"><button type="button" data-q="مهمة سرية: ابحث خارج المنصة بعمق في ">🕵 مهمة سرية</button><button type="button" data-q="أعطني تقرير حالتك الآن بالأرقام">📊 تقرير الحالة</button><button type="button" data-q="ما آخر الأخبار والأحداث المؤثرة على الأسواق اليوم؟">🌐 أحدث الأخبار</button><button type="button" data-q="راجع هذا التحليل واعتمده أو ارفضه مع السبب: ">⚖ اعتماد / رفض</button></div>
+      <div class="tkc-chips"><button type="button" data-mis="1">🕵 مهمة سرية</button><button type="button" data-q="أعطني تقرير حالتك الآن بالأرقام">📊 تقرير الحالة</button><button type="button" data-q="ما آخر الأخبار والأحداث المؤثرة على الأسواق اليوم؟">🌐 أحدث الأخبار</button><button type="button" data-q="راجع هذا التحليل واعتمده أو ارفضه مع السبب: ">⚖ اعتماد / رفض</button></div>
       <form class="tkc-f" id="tkcForm"><textarea id="tkcIn" placeholder="اكتب أمرك أو سؤالك…" aria-label="رسالتك"></textarea><button type="submit">إرسال</button></form>`;
     document.body.appendChild(d);const $=s=>d.querySelector(s);
     $('#tkcX').onclick=()=>{d.hidden=true;VOICE.stop();try{speechSynthesis.cancel();}catch(_){}};
@@ -4858,7 +4881,11 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
     $('#tkcClr').onclick=()=>{MEM.clear(BOT.id);$('#tkcLog').innerHTML='';sys('محادثة جديدة مع '+BOT.name+'.');};
     const spk=$('#tkcSpk');spk.classList.toggle('on',VOICE.on);spk.onclick=()=>{VOICE.on=!VOICE.on;LS.s('tk-voice',VOICE.on?'1':null);spk.classList.toggle('on',VOICE.on);if(!VOICE.on)try{speechSynthesis.cancel();}catch(_){}};
     const mic=$('#tkcMic');mic.onclick=()=>{if(VOICE.rec){VOICE.stop();return;}mic.classList.add('on');VOICE.listen(t=>{$('#tkcIn').value=t;send();},e=>{mic.classList.remove('on');if(e==='no')sys('الإملاء الصوتي غير متاح في هذا المتصفح.');});};
-    d.querySelectorAll('.tkc-chips button').forEach(b=>b.onclick=()=>{const I=$('#tkcIn');I.value=b.dataset.q;I.focus();});
+    d.querySelectorAll('.tkc-chips button[data-q]').forEach(b=>b.onclick=()=>{const I=$('#tkcIn');I.value=b.dataset.q;I.focus();});
+    d.querySelector('[data-mis]').onclick=()=>{const m=$('#tkcMis');m.hidden=!m.hidden;};
+    $('#tkcMisSend').onclick=async()=>{const v=$('#tkcMisIn').value.trim();if(!v)return;const r=await MIS.send(BOT,v);if(r.ok){$('#tkcMisIn').value='';$('#tkcMis').hidden=true;sys('أُرسلت المهمة رقم '+r.n+' إلى البروفيسور. ينفّذها في جولته اليومية وتظهر نتيجتها في سجل المهام.');}else sys(r.msg);};
+    $('#tkcMisList').onclick=async()=>{sys('جارٍ جلب سجل المهام…');const L0=await MIS.list();if(!L0){sys('سجل المهام يحتاج مفتاح GitHub.');return;}if(L0.err!==undefined){sys('تعذر جلب السجل ('+L0.err+'). قد يحتاج المفتاح صلاحية wave-src.');return;}
+      if(!L0.length){sys('لا توجد مهام بعد.');return;}L0.forEach(m=>bubble(L(),'tkc-b',(m.state==='closed'?'✔ منجزة':'⏳ قيد التنفيذ')+' · #'+m.n+' · '+m.title+(m.last?'\n\n'+m.last.slice(0,1500):''),'سجل المهام'));};
     $('#tkcForm').onsubmit=e=>{e.preventDefault();send();};
     $('#tkcIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}});}
   const L=()=>document.getElementById('tkcLog');
@@ -4869,11 +4896,11 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
   function thinking(log){const p=document.createElement('div');p.className='tkc-cy';log.appendChild(p);log.scrollTop=log.scrollHeight;const stop=cipher(p);return{done(){stop();p.remove();}};}
   async function send(){if(busy||!BOT)return;const I=document.getElementById('tkcIn'),q=I.value.trim();if(!q)return;I.value='';bubble(L(),'tkc-u',q);
     const H=MEM.get(BOT.id);H.push({role:'user',parts:[{text:q}]});busy=true;const w=thinking(L());
-    try{const a=await gen(persona(BOT.id,'بيانات مكتبك الظاهرة الآن: '+officeText()),H);w.done();
+    try{await market();const a=await gen(persona(BOT.id,'بيانات مكتبك الظاهرة الآن: '+officeText()),H);w.done();
       if(a.need){document.getElementById('tkcKey').hidden=false;sys('المحادثة تحتاج مفتاح Gemini مرة واحدة على هذا الجهاز.');I.value=q;return;}
       if(a.err){sys(a.err);return;}
       let t=a.text||'لم يصل رد.';const m=t.match(/^\s*CMD:\s*([\w-]+)\s*$/m);t=t.replace(/^\s*CMD:.*$/m,'').trim();
-      bubble(L(),'tkc-b',t,null,a.src);H.push({role:'model',parts:[{text:t}]});MEM.set(BOT.id,H);VOICE.say(t);
+      bubble(L(),'tkc-b',t+(a.cut?' …':''),null,a.src);H.push({role:'model',parts:[{text:t}]});MEM.set(BOT.id,H);VOICE.say(t);
       if(m&&CMDS[m[1]])offer(L(),m[1]);}
     catch(_){w.done();sys('تعذر الاتصال. تأكد من الإنترنت وحاول مرة ثانية.');}
     finally{busy=false;}}
@@ -4885,7 +4912,7 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
     if(!BOT||BOT.id!==a.id){BOT=a;L().innerHTML='';const H=MEM.get(a.id);
       if(H.length){H.slice(-8).forEach(m=>bubble(L(),m.role==='user'?'tkc-u':'tkc-b',m.parts[0].text));sys('تكملة محادثتك السابقة مع '+a.name+'.');}
       else sys('محادثة خاصة بينك وبين '+a.name+'.');}
-    document.getElementById('tkcName').textContent=(ICON[a.id]||'')+' '+a.name;document.getElementById('tkcRole').textContent=a.office||'';document.getElementById('tkChat').hidden=false;relay();
+    document.getElementById('tkcName').textContent=(ICON[a.id]||'')+' '+a.name;document.getElementById('tkcRole').textContent=a.office||'';document.getElementById('tkChat').hidden=false;relay();market();review();
     setTimeout(()=>{try{document.getElementById('tkcIn').focus({preventScroll:true});}catch(_){}},60);}
   function mount(){style();document.querySelectorAll('.o3-office[data-office]').forEach(o=>{if(o.querySelector('.tkc-open'))return;const id=o.getAttribute('data-office'),a=agent(id);
       const b=document.createElement('button');b.type='button';b.className='tkc-open';b.innerHTML='<span class="tkc-orb"></span>حاور '+esc(a.name);b.onclick=e=>{e.stopPropagation();open(id);};
@@ -4893,108 +4920,144 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
       if((id==='meet'||id==='mgr')&&window.TKHALL){const h=document.createElement('button');h.type='button';h.className='tkh-open';h.innerHTML='<span class="tkc-orb gold"></span>'+(id==='meet'?'اطلب اجتماعًا':'استدعاء البوتات إلى قاعة الاجتماعات');h.onclick=e=>{e.stopPropagation();TKHALL.open();};b.after(h);}});}
   let q=0;const start=()=>{new MutationObserver(()=>{if(!q)q=requestAnimationFrame(()=>{q=0;mount();});}).observe(document.body,{subtree:true,childList:true});mount();};
   document.readyState==='loading'?document.addEventListener('DOMContentLoaded',start):start();
-  window.TKCHAT={open,key:KEY,gen,persona,status,agents,agent,ICON,VOICE,MEM,ORD,CMDS,offer,cipher,style,bubble};
+  window.TKCHAT={market,MIS,open,key:KEY,gen,persona,status,agents,agent,ICON,VOICE,MEM,ORD,CMDS,offer,cipher,style,bubble};
 })();
 
-/* the board room: the owner calls bots to the table, asks the room, each seated bot raises its hand and speaks only
-   when the owner gives it the floor; statistics per bot, private side-chat, voice in and out. Uses TKCHAT's engine. */
+/* قاعة الاجتماعات: a long board table with one chair for every bot plus the president's chair. The owner calls bots in,
+   they take their own chair (absent bots leave their chair empty), raise a hand after each question and speak only when
+   given the floor. Each meeting has a title, a transcript and a result written by the hall manager; all meetings are kept
+   in an index on this device. Uses TKCHAT's engine and voice. */
 (function(){
   const C=()=>window.TKCHAT;const SKIP={mgr:1,lobby:1,meet:1};
-  let seated=[],hands=new Set(),LOG=[],busy=false,topic='';
-  const css=`.tkh{position:fixed;inset:0;z-index:2147482990;display:flex;flex-direction:column;direction:rtl;color:#eef3fb;background:radial-gradient(120% 70% at 50% 0%,#1a1446 0%,#090d1c 55%,#04060d 100%);padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+  const LS={g(k){try{return localStorage.getItem(k);}catch(_){return null;}},s(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v);}catch(_){}}};
+  const IDX={all(){try{return JSON.parse(LS.g('tk-meetings')||'[]');}catch(_){return[];}},put(m){const a=IDX.all().filter(x=>x.id!==m.id);a.unshift(m);LS.s('tk-meetings',JSON.stringify(a.slice(0,60)));}};
+  let M=null,hands=new Set(),busy=false;
+  const staff=()=>C().agents().filter(a=>!SKIP[a.id]&&!a.room);
+  const fresh=()=>({id:'m'+Date.now(),title:'',at:new Date().toISOString(),seated:[],log:[],result:'',owner:'مدير قاعة الاجتماعات'});
+  const save=()=>{if(M)LS.s('tk-meeting-cur',JSON.stringify(M));};
+  const PAL={data:['#45e0b0','#0d5c48'],pf:['#ffb35c','#6b3a0a'],prof:['#e8eef9','#46536e'],stu:['#9fd4ff','#1e4f80'],rad:['#6fe3ff','#0b4870'],live:['#ffe66f','#7a5c00'],news:['#ff8a8a','#701c1c'],
+    agt:['#c4a3ff','#3d1d7a'],qa:['#7dffa0','#17602f'],ref:['#7fc8ff','#173a70'],fc:['#ff9ee0','#6d1752'],vox:['#b6a0ff','#2c1a66']};
+  const hue=id=>PAL[id]||['#6fe3ff','#1d3b6b'];
+  const pitch=id=>.85+((id.charCodeAt(0)+id.length)%5)*.07;
+  const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const css=`.tkh{position:fixed;inset:0;z-index:2147482990;display:flex;flex-direction:column;direction:rtl;color:#eef3fb;background:radial-gradient(120% 70% at 50% 0%,#1d1640 0%,#0a0d1c 55%,#04060d 100%);padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
 .tkh[hidden]{display:none}
-.tkh-top{display:flex;align-items:center;gap:10px;padding:12px 14px}
-.tkh-top b{font-size:16px;letter-spacing:.3px}.tkh-top small{display:block;color:#a9b4d0;font-size:11px}
-.tkh-stage{position:relative;height:min(46vh,380px);flex:0 0 auto;perspective:900px;overflow:hidden}
-.tkh-wall{position:absolute;inset:8px 12% auto;height:30%;border-radius:12px;border:1px solid rgba(111,227,255,.35);background:linear-gradient(180deg,rgba(10,30,60,.85),rgba(6,12,28,.9));box-shadow:0 0 40px rgba(111,227,255,.15),inset 0 0 30px rgba(111,227,255,.08);display:grid;place-items:center;text-align:center;padding:6px 10px;overflow:hidden}
-.tkh-wall i{font:700 10px ui-monospace,monospace;color:#6fe3ff;letter-spacing:3px;direction:ltr;font-style:normal}
-.tkh-wall p{margin:4px 0 0;font-size:12.5px;color:#e6eefb;line-height:1.5;max-height:2.9em;overflow:hidden}
-.tkh-floor{position:absolute;left:-20%;right:-20%;bottom:-30%;height:80%;transform:rotateX(70deg);background:repeating-linear-gradient(90deg,rgba(111,227,255,.08) 0 1px,transparent 1px 44px),repeating-linear-gradient(0deg,rgba(111,227,255,.08) 0 1px,transparent 1px 44px);mask-image:radial-gradient(closest-side,#000,transparent)}
-.tkh-table{position:absolute;left:50%;top:58%;width:62%;height:30%;transform:translate(-50%,-50%);border-radius:50%;
-  background:radial-gradient(ellipse at 50% 40%,rgba(80,120,190,.35),rgba(12,20,40,.92) 70%);border:2px solid rgba(246,226,122,.7);box-shadow:0 18px 40px rgba(0,0,0,.6),0 0 30px rgba(246,226,122,.18),inset 0 0 30px rgba(111,227,255,.15)}
-.tkh-holo{position:absolute;left:50%;top:50%;width:20%;aspect-ratio:1;transform:translate(-50%,-62%);border-radius:50%;border:1px solid rgba(111,227,255,.7);box-shadow:0 0 18px rgba(111,227,255,.6);animation:tkhHolo 6s linear infinite}
-.tkh-holo::after{content:"";position:absolute;inset:18%;border-radius:50%;border:1px dashed rgba(246,226,122,.8);animation:tkhHolo 4s linear infinite reverse}
-@keyframes tkhHolo{to{transform:translate(-50%,-62%) rotate(360deg)}}
-.tkh-seat{position:absolute;width:62px;margin-left:-31px;margin-top:-34px;text-align:center;transition:left .7s cubic-bezier(.2,.8,.2,1),top .7s cubic-bezier(.2,.8,.2,1),opacity .5s,transform .5s;cursor:pointer}
-.tkh-seat.in{opacity:0;transform:translateY(40px) scale(.6)}.tkh-seat.out{opacity:0;transform:translateY(-30px) scale(.5)}
-.tkh-chair{position:absolute;left:50%;top:22px;width:46px;height:30px;margin-left:-23px;border-radius:12px 12px 6px 6px;background:linear-gradient(180deg,#2a3350,#121829);border:1px solid rgba(255,255,255,.12);z-index:0}
-.tkh-av{position:relative;z-index:1;width:40px;height:40px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-size:18px;color:#fff;
-  background:radial-gradient(circle at 32% 28%,#fff 0 5%,var(--c1) 22%,var(--c2) 70%,#05060c 100%);box-shadow:0 0 14px var(--c1),inset -3px -5px 9px rgba(0,0,0,.5)}
-.tkh-seat em{display:block;margin-top:14px;font-style:normal;font-size:10.5px;color:#dfe7f5;white-space:nowrap;text-shadow:0 1px 3px #000;position:relative;z-index:1}
-.tkh-seat.talk .tkh-av{animation:tkhTalk .5s ease-in-out infinite alternate}.tkh-seat.hand .tkh-av::after{content:"✋";position:absolute;top:-14px;left:-8px;font-size:15px;animation:tkhBob 1s ease-in-out infinite}
-.tkh-seat.boss .tkh-av{--c1:#f6e27a;--c2:#8a5a10;width:46px;height:46px;font-size:20px}
-@keyframes tkhTalk{to{box-shadow:0 0 30px var(--c1),0 0 60px var(--c1),inset -3px -5px 9px rgba(0,0,0,.5);transform:scale(1.08)}}@keyframes tkhBob{50%{transform:translateY(-3px)}}
-.tkh-dock{display:flex;gap:8px;overflow-x:auto;padding:8px 12px;border-top:1px solid rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.07);flex:0 0 auto}
-.tkh-dock button{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:3px;width:64px;background:none;border:0;color:#cfd9ea;font:600 10px inherit;cursor:pointer;opacity:.75}
-.tkh-dock button.on{opacity:1}.tkh-dock button.on .tkh-av{outline:2px solid #f6e27a;outline-offset:2px}
-.tkh-dock .tkh-av{width:34px;height:34px;font-size:15px}
+.tkh-top{display:flex;align-items:center;gap:10px;padding:10px 14px 6px}
+.tkh-top b{font-size:16px}.tkh-top small{display:block;color:#a9b4d0;font-size:11px}
+.tkh-title{display:flex;gap:8px;padding:0 14px 8px}.tkh-title input{flex:1;min-width:0;border-radius:10px;border:1px solid rgba(246,226,122,.35);background:rgba(246,226,122,.06);color:#fff;padding:8px 10px;font:600 13px inherit}
+.tkh-title button{flex:0 0 auto;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#e6eefb;padding:0 10px;font:700 12px inherit;cursor:pointer}
+.tkh-title button.end{border-color:rgba(246,226,122,.6);color:#f6e27a}
+.tkh-stage{position:relative;height:min(56vh,480px);flex:0 0 auto;overflow:hidden}
+.tkh-wall{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:min(70%,420px);height:22%;border-radius:10px;border:1px solid rgba(111,227,255,.4);background:linear-gradient(180deg,rgba(10,30,60,.9),rgba(6,12,28,.92));box-shadow:0 0 40px rgba(111,227,255,.18);display:grid;place-items:center;text-align:center;padding:4px 10px;overflow:hidden}
+.tkh-wall i{font:700 9.5px ui-monospace,monospace;color:#6fe3ff;letter-spacing:3px;direction:ltr;font-style:normal}.tkh-wall p{margin:3px 0 0;font-size:12px;line-height:1.45;max-height:2.9em;overflow:hidden}
+.tkh-floor{position:absolute;inset:auto -30% -40% -30%;height:85%;transform:perspective(500px) rotateX(62deg);background:repeating-linear-gradient(90deg,rgba(111,227,255,.07) 0 1px,transparent 1px 46px),repeating-linear-gradient(0deg,rgba(111,227,255,.07) 0 1px,transparent 1px 46px);mask-image:radial-gradient(closest-side,#000,transparent)}
+.tkh-table{position:absolute;background:linear-gradient(180deg,#4a3524,#2a1c12 60%,#1c120b);border-radius:14px;box-shadow:0 24px 50px rgba(0,0,0,.7),inset 0 0 0 2px rgba(246,226,122,.55),inset 0 0 40px rgba(0,0,0,.45)}
+.tkh-table::after{content:"";position:absolute;inset:10% 18%;border-radius:10px;background:linear-gradient(180deg,rgba(111,227,255,.18),rgba(111,227,255,.04));box-shadow:0 0 22px rgba(111,227,255,.25) inset}
+.tkh-ch{position:absolute;width:54px;height:66px;margin:-46px 0 0 -27px;text-align:center;transition:opacity .4s;cursor:pointer;transform-origin:50% 80%}
+.tkh-ch .back{position:absolute;left:9px;right:9px;top:8px;height:34px;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,#2c3552,#141a2b);border:1px solid rgba(255,255,255,.12)}
+.tkh-ch .seat{position:absolute;left:5px;right:5px;top:38px;height:12px;border-radius:5px;background:#1b2238;border:1px solid rgba(255,255,255,.1)}
+.tkh-ch .pp{position:absolute;left:50%;top:0;width:34px;margin-left:-17px;opacity:0;transform:translateY(-14px) scale(.7);transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1)}
+.tkh-ch.on .pp{opacity:1;transform:none}
+.tkh-ch .hd{display:block;width:17px;height:17px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe3c4,#d9a77a 70%,#8a5a3a)}
+.tkh-ch .bd{display:block;width:30px;height:24px;margin:2px auto 0;border-radius:12px 12px 6px 6px;background:radial-gradient(circle at 35% 25%,var(--c1),var(--c2));box-shadow:0 0 10px var(--c1)}
+.tkh-ch em{position:absolute;left:-18px;right:-18px;top:54px;font-style:normal;font-size:10px;line-height:1.2;color:#cfd8ea;text-shadow:0 1px 3px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tkh-ch:not(.on){opacity:.45}.tkh-ch:not(.on) em{color:#7f8aa3}
+.tkh-ch.talk .bd{animation:tkhTalk .45s ease-in-out infinite alternate}.tkh-ch.hand .pp::before{content:"✋";position:absolute;top:-16px;right:-10px;font-size:15px;animation:tkhBob 1s ease-in-out infinite}
+.tkh-ch.boss{width:70px;height:80px;margin:-56px 0 0 -35px}.tkh-ch.boss .back{background:linear-gradient(180deg,#6b4e12,#2a1c06);border-color:rgba(246,226,122,.7)}
+.tkh-ch.boss .bd{--c1:#f6e27a;--c2:#7a520c;width:36px}.tkh-ch.boss em{color:#f6e27a;font-weight:700;top:64px}
+@keyframes tkhTalk{to{box-shadow:0 0 26px var(--c1),0 0 50px var(--c1);transform:scale(1.08)}}@keyframes tkhBob{50%{transform:translateY(-3px)}}
+.tkh-dock{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;border-top:1px solid rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.07);flex:0 0 auto}
+.tkh-dock button{flex:0 0 auto;display:flex;align-items:center;gap:6px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#cfd9ea;padding:5px 10px 5px 8px;font:600 11.5px inherit;cursor:pointer}
+.tkh-dock button i{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--c1),var(--c2));box-shadow:0 0 8px var(--c1)}
+.tkh-dock button.on{border-color:rgba(246,226,122,.7);background:rgba(246,226,122,.1);color:#fff}
 .tkh-hands{display:flex;gap:6px;flex-wrap:wrap;padding:6px 12px 0;flex:0 0 auto}
 .tkh-hands button{border:1px solid rgba(246,226,122,.6);background:rgba(246,226,122,.1);color:#f6e27a;border-radius:999px;padding:5px 11px;font:700 12px inherit;cursor:pointer}
 .tkh-log{flex:1;overflow:auto;padding:10px 14px;display:flex;flex-direction:column;gap:8px;min-height:90px}
-.tkh-card{position:absolute;inset:auto 12px 12px;z-index:5;border-radius:16px;padding:12px 14px;background:rgba(6,10,22,.97);border:1px solid rgba(111,227,255,.35);box-shadow:0 20px 50px rgba(0,0,0,.6);font-size:12.5px;line-height:1.7;max-height:70%;overflow:auto}
-.tkh-card b{font-size:14px}.tkh-card pre{white-space:pre-wrap;margin:6px 0;font:12px inherit;color:#cdd8ea}
-.tkh-card .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}`;
-  const PAL={data:['#45e0b0','#0d5c48'],pf:['#ffb35c','#6b3a0a'],prof:['#d8e6ff','#3c4a6a'],stu:['#9fd4ff','#1e4f80'],rad:['#6fe3ff','#0b4870'],live:['#ffe66f','#7a5c00'],news:['#ff8a8a','#701c1c'],
-    agt:['#c4a3ff','#3d1d7a'],qa:['#7dffa0','#17602f'],ref:['#7fc8ff','#173a70'],fc:['#ff9ee0','#6d1752'],vox:['#b6a0ff','#2c1a66']};
-  const hue=id=>PAL[id]||['#6fe3ff','#1d3b6b'];
-  const av=a=>{const[c1,c2]=hue(a.id);return`<span class="tkh-av" style="--c1:${c1};--c2:${c2}">${C().ICON[a.id]||'◆'}</span>`;};
-  const pitch=id=>.85+((id.charCodeAt(0)+id.length)%5)*.07;
+.tkh-card{position:absolute;inset:auto 12px 12px;z-index:5;border-radius:16px;padding:12px 14px;background:rgba(6,10,22,.97);border:1px solid rgba(111,227,255,.35);box-shadow:0 20px 50px rgba(0,0,0,.6);font-size:12.5px;line-height:1.7;max-height:78%;overflow:auto}
+.tkh-card b{font-size:14px}.tkh-card pre{white-space:pre-wrap;margin:6px 0;font:12px inherit;color:#cdd8ea}.tkh-card .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tkh-idx{position:absolute;inset:0;z-index:6;background:#05070f;overflow:auto;padding:14px}
+.tkh-idx h3{margin:0 0 10px;font-size:15px}.tkh-it{border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:rgba(255,255,255,.03);cursor:pointer}
+.tkh-it b{display:block;font-size:13.5px}.tkh-it small{color:#9fb0c8;font-size:11px}.tkh-it p{margin:6px 0 0;font-size:12px;color:#d6e0f0;white-space:pre-wrap;line-height:1.7}`;
 
-  function build(){if(document.getElementById('tkHall'))return;C().style();const s=document.createElement('style');s.textContent=css;document.head.appendChild(s);
+  function build(){if(document.getElementById('tkHall'))return;C().style();const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
     const d=document.createElement('div');d.id='tkHall';d.className='tkh';d.hidden=true;d.setAttribute('role','dialog');d.setAttribute('aria-label','قاعة الاجتماعات');
-    d.innerHTML=`<div class="tkh-top"><span class="tkc-orb gold"></span><div><b>قاعة الاجتماعات</b><small id="tkhCount">اختر من يحضر من الشريط بالأسفل</small></div>
-      <div class="tkc-tools"><button type="button" class="tkc-ib" id="tkhSpk" aria-label="الصوت">🔊</button><button type="button" class="tkc-ib" id="tkhX" aria-label="إغلاق القاعة">×</button></div></div>
-      <div class="tkh-stage" id="tkhStage"><div class="tkh-floor"></div><div class="tkh-wall"><div><i>TIKO · BOARD ROOM</i><p id="tkhTopic">بانتظار جدول أعمال الرئيس</p></div></div><div class="tkh-table"><span class="tkh-holo"></span></div></div>
-      <div class="tkh-dock" id="tkhDock" aria-label="البوتات"></div><div class="tkh-hands" id="tkhHands"></div>
+    d.innerHTML=`<div class="tkh-top"><span class="tkc-orb gold"></span><div><b>قاعة الاجتماعات</b><small id="tkhCount"></small></div>
+      <div class="tkc-tools"><button type="button" class="tkc-ib" id="tkhIdxB" aria-label="فهرس الاجتماعات">📁</button><button type="button" class="tkc-ib" id="tkhSpk" aria-label="الصوت">🔊</button><button type="button" class="tkc-ib" id="tkhX" aria-label="إغلاق القاعة">×</button></div></div>
+      <div class="tkh-title"><input id="tkhTitle" placeholder="عنوان الاجتماع" aria-label="عنوان الاجتماع"><button type="button" class="end" id="tkhEnd">إنهاء وحفظ</button><button type="button" id="tkhNew">جديد</button></div>
+      <div class="tkh-stage" id="tkhStage"><div class="tkh-floor"></div><div class="tkh-wall"><div><i>TIKO · BOARD ROOM</i><p id="tkhTopic">بانتظار جدول أعمال الرئيس</p></div></div><div class="tkh-table" id="tkhTable"></div></div>
+      <div class="tkh-dock" id="tkhDock" aria-label="استدعاء البوتات"></div><div class="tkh-hands" id="tkhHands"></div>
       <div class="tkh-log" id="tkhLog"></div>
       <form class="tkc-f" id="tkhForm"><button type="button" class="tkc-ib" id="tkhMic" aria-label="تحدث">🎙</button><textarea id="tkhIn" placeholder="وجّه سؤالًا أو أمرًا للحاضرين…" aria-label="سؤالك"></textarea><button type="submit">طرح</button></form>`;
     document.body.appendChild(d);const $=s=>d.querySelector(s);
-    $('#tkhX').onclick=()=>{d.hidden=true;try{speechSynthesis.cancel();}catch(_){}document.documentElement.classList.remove('tk-lock');};
-    const V=C().VOICE,spk=$('#tkhSpk');spk.classList.toggle('on',V.on);spk.onclick=()=>{V.on=!V.on;try{localStorage.setItem('tk-voice',V.on?'1':'');}catch(_){}spk.classList.toggle('on',V.on);if(!V.on)try{speechSynthesis.cancel();}catch(_){}};
+    $('#tkhX').onclick=()=>{d.hidden=true;save();try{speechSynthesis.cancel();}catch(_){}document.documentElement.classList.remove('tk-lock');};
+    const V=C().VOICE,spk=$('#tkhSpk');spk.classList.toggle('on',V.on);spk.onclick=()=>{V.on=!V.on;LS.s('tk-voice',V.on?'1':null);spk.classList.toggle('on',V.on);if(!V.on)try{speechSynthesis.cancel();}catch(_){}};
     const mic=$('#tkhMic');mic.onclick=()=>{if(V.rec){V.stop();return;}mic.classList.add('on');V.listen(t=>{$('#tkhIn').value=t;ask();},e=>{mic.classList.remove('on');if(e==='no')note('الإملاء الصوتي غير متاح في هذا المتصفح.');});};
     $('#tkhForm').onsubmit=e=>{e.preventDefault();ask();};$('#tkhIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask();}});
-    $('#tkhStage').addEventListener('click',e=>{const s=e.target.closest('.tkh-seat');const c=$('#tkhStage .tkh-card');if(c&&!e.target.closest('.tkh-card'))c.remove();if(s&&s.dataset.id)card(s.dataset.id);});}
-  const log=()=>document.getElementById('tkhLog');
+    $('#tkhTitle').addEventListener('input',e=>{M.title=e.target.value.trim();save();});
+    $('#tkhEnd').onclick=end;$('#tkhNew').onclick=()=>{if(M&&M.log.length&&!M.result)IDX.put(Object.assign({},M,{result:M.result||'(لم يُختم)'}));start(fresh());};
+    $('#tkhIdxB').onclick=index;
+    $('#tkhStage').addEventListener('click',e=>{const c=$('#tkhStage .tkh-card');if(c&&!e.target.closest('.tkh-card'))c.remove();const s=e.target.closest('.tkh-ch');if(s&&s.dataset.id)M.seated.includes(s.dataset.id)?card(s.dataset.id):invite(s.dataset.id);});
+    addEventListener('resize',()=>{if(!d.hidden)layout();});}
+  const $h=s=>document.querySelector('#tkHall '+s);
+  const log=()=>$h('#tkhLog');
   const note=t=>{const p=document.createElement('div');p.className='tkc-s';p.textContent=t;log().appendChild(p);log().scrollTop=log().scrollHeight;};
-  function dock(){const D=document.getElementById('tkhDock');D.innerHTML='';C().agents().filter(a=>!SKIP[a.id]&&!a.room).forEach(a=>{const b=document.createElement('button');b.type='button';b.className=seated.includes(a.id)?'on':'';
-      b.innerHTML=av(a)+'<span>'+a.name.replace(/^مدير |^محرر |^محلل |^مدقق /,'')+'</span>';b.setAttribute('aria-label',(seated.includes(a.id)?'خيارات ':'استدعاء ')+a.name);
-      b.onclick=()=>seated.includes(a.id)?card(a.id):invite(a.id);D.appendChild(b);});
-    document.getElementById('tkhCount').textContent=seated.length?('الحاضرون: '+seated.length+' · الرئيس شيبان يترأس الجلسة'):'اختر من يحضر من الشريط بالأسفل';}
-  function seats(){const st=document.getElementById('tkhStage'),W=st.clientWidth,H=st.clientHeight,cx=W/2,cy=H*.62,rx=W*.38,ry=H*.24;
-    let boss=st.querySelector('.tkh-seat.boss');if(!boss){boss=document.createElement('div');boss.className='tkh-seat boss';boss.innerHTML='<span class="tkh-chair"></span><span class="tkh-av">♛</span><em>الرئيس شيبان</em>';st.appendChild(boss);}
-    boss.style.left=cx+'px';boss.style.top=(cy+ry-14)+'px';
-    const n=seated.length;seated.forEach((id,i)=>{let el=st.querySelector('.tkh-seat[data-id="'+id+'"]');const a=C().agent(id);
-      if(!el){el=document.createElement('div');el.className='tkh-seat in';el.dataset.id=id;el.innerHTML='<span class="tkh-chair"></span>'+av(a)+'<em>'+a.name+'</em>';st.appendChild(el);requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove('in')));}
-      const t=Math.PI/2+2*Math.PI*(i+1)/(n+1),x=cx+Math.cos(t)*rx*1.08,y=cy+Math.sin(t)*ry*1.25-6;el.style.left=x+'px';el.style.top=y+'px';el.classList.toggle('hand',hands.has(id));});}
-  function hands_(){const Hd=document.getElementById('tkhHands');Hd.innerHTML='';if(!hands.size)return;
+  const line=(who,t,cls)=>{C().bubble(log(),cls||'tkc-b',t,who);M.log.push({who,t});save();};
+
+  /* the table and one chair per bot; the president at the near end */
+  function layout(){const st=$h('#tkhStage'),W=st.clientWidth,H=st.clientHeight,cx=W/2,y0=H*.3,y1=H*.83,wt=Math.min(W*.26,170),wb=Math.min(W*.5,320);
+    const T=$h('#tkhTable');T.style.left=(cx-wb/2)+'px';T.style.top=y0+'px';T.style.width=wb+'px';T.style.height=(y1-y0)+'px';T.style.clipPath=`polygon(${(wb-wt)/2}px 0,${(wb+wt)/2}px 0,100% 100%,0 100%)`;
+    const S=staff(),per=Math.ceil(S.length/2);
+    S.forEach((a,i)=>{let el=st.querySelector('.tkh-ch[data-id="'+a.id+'"]');if(!el){const[c1,c2]=hue(a.id);el=document.createElement('div');el.className='tkh-ch';el.dataset.id=a.id;el.style.setProperty('--c1',c1);el.style.setProperty('--c2',c2);
+        el.innerHTML='<span class="back"></span><span class="seat"></span><span class="pp"><span class="hd"></span><span class="bd"></span></span><em>'+esc(a.name)+'</em>';el.setAttribute('aria-label',a.name);st.appendChild(el);}
+      const side=i<per?-1:1,k=i<per?i:i-per,t=(k+.6)/(per+.2),y=y0+(y1-y0)*t,hw=(wt+(wb-wt)*t)/2,sc=.62+.36*t;
+      el.style.left=(cx+side*(hw+20*sc))+'px';el.style.top=y+'px';el.style.transform='scale('+sc.toFixed(2)+')';el.style.zIndex=Math.round(t*10);
+      el.classList.toggle('on',M.seated.includes(a.id));el.classList.toggle('hand',hands.has(a.id));});
+    let b=st.querySelector('.tkh-ch.boss');if(!b){b=document.createElement('div');b.className='tkh-ch boss on';b.innerHTML='<span class="back"></span><span class="seat"></span><span class="pp"><span class="hd"></span><span class="bd"></span></span><em>الرئيس شيبان</em>';st.appendChild(b);}
+    b.style.left=cx+'px';b.style.top=(y1+22)+'px';b.style.zIndex=20;
+    $h('#tkhCount').textContent=(M.seated.length?'الحاضرون '+M.seated.length+' من '+S.length:'المقاعد '+S.length+' · استدعِ من تريد')+' · يرأس الجلسة الرئيس شيبان';}
+  function dock(){const D=$h('#tkhDock');D.innerHTML='';staff().forEach(a=>{const[c1,c2]=hue(a.id),b=document.createElement('button');b.type='button';b.className=M.seated.includes(a.id)?'on':'';
+      b.style.setProperty('--c1',c1);b.style.setProperty('--c2',c2);b.innerHTML='<i></i>'+esc(a.name);b.onclick=()=>M.seated.includes(a.id)?card(a.id):invite(a.id);D.appendChild(b);});}
+  function hands_(){const Hd=$h('#tkhHands');Hd.innerHTML='';if(!hands.size)return;
     [...hands].forEach(id=>{const b=document.createElement('button');b.type='button';b.textContent='✋ '+C().agent(id).name+' · اسمح';b.onclick=()=>speak(id);Hd.appendChild(b);});
     if(hands.size>1){const b=document.createElement('button');b.type='button';b.textContent='اسمح للجميع بالترتيب';b.onclick=async()=>{for(const id of [...hands])await speak(id);};Hd.appendChild(b);}}
-  function invite(id){if(seated.includes(id)||seated.length>=10)return;seated.push(id);dock();seats();const a=C().agent(id);
-    const g='حاضر يا الرئيس شيبان، '+a.name+' في القاعة وجاهز.';C().bubble(log(),'tkc-b',g,a.name);LOG.push(a.name+': '+g);C().VOICE.say(g,pitch(id));}
-  function leave(id){const st=document.getElementById('tkhStage'),el=st.querySelector('.tkh-seat[data-id="'+id+'"]');seated=seated.filter(x=>x!==id);hands.delete(id);
-    if(el){el.classList.add('out');setTimeout(()=>el.remove(),550);}note('غادر '+C().agent(id).name+' القاعة.');LOG.push('(غادر '+C().agent(id).name+')');dock();setTimeout(seats,60);hands_();}
-  function card(id){const st=document.getElementById('tkhStage');st.querySelectorAll('.tkh-card').forEach(c=>c.remove());const a=C().agent(id),s=C().status(id);
-    const c=document.createElement('div');c.className='tkh-card';c.innerHTML=`<b>${C().ICON[id]||''} ${a.name}</b><pre>${(s||'لا توجد إحصائيات محمّلة. افتح رادار النظام أولًا ليقرأ البرج حالة البوتات.').replace(/[<>&]/g,'')}</pre>
-      <div class="row"><button type="button" class="tkc-run" data-k="ask">اطلب رأيه الآن</button><button type="button" class="tkc-run" data-k="dm">محادثة منفردة</button><button type="button" class="tkc-run" data-k="out">مغادرة القاعة</button></div>`;
-    c.addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;e.stopPropagation();c.remove();if(k==='out')leave(id);else if(k==='dm')C().open(id);else{hands.add(id);speak(id);}});st.appendChild(c);}
-  function ask(){const I=document.getElementById('tkhIn'),q=I.value.trim();if(!q)return;if(!seated.length){note('استدعِ بوتًا واحدًا على الأقل من الشريط.');return;}
-    I.value='';C().bubble(log(),'tkc-u',q,'الرئيس شيبان');LOG.push('الرئيس شيبان: '+q);topic=q;document.getElementById('tkhTopic').textContent=q;
-    seated.forEach(id=>hands.add(id));seats();hands_();note('رفع الحاضرون أيديهم. امنح الكلمة لمن تريد.');}
-  async function speak(id){if(busy)return;busy=true;hands.delete(id);hands_();seats();const st=document.getElementById('tkhStage'),el=st.querySelector('.tkh-seat[data-id="'+id+'"]');el&&el.classList.add('talk');
-    const a=C().agent(id),others=seated.filter(x=>x!==id).map(x=>C().agent(x).name).join('، ')||'لا أحد';
-    const ctx='أنت الآن في قاعة الاجتماعات يرأسها الرئيس شيبان. الحاضرون معك: '+others+'. تكلّم فقط حين يمنحك الرئيس الكلمة، وهو منحك إياها الآن. أجب باختصار (حتى 5 أسطر) بما يخص دورك، ويمكنك البناء على كلام الحاضرين أو الاعتراض عليه بأدلة.';
-    const tr=LOG.slice(-14).join('\n'),w=(()=>{const p=document.createElement('div');p.className='tkc-cy';log().appendChild(p);log().scrollTop=log().scrollHeight;const stop=C().cipher(p);return{done(){stop();p.remove();}};})();
-    try{const r=await C().gen(C().persona(id,ctx),[{role:'user',parts:[{text:'محضر الاجتماع حتى الآن:\n'+tr+'\n\nالكلمة لك الآن يا '+a.name+'.'}]}],{max:700});w.done();
-      if(r.need){note('المحادثة تحتاج مفتاح Gemini. افتح «حاور» في أي مكتب واحفظه مرة واحدة.');}
+  function invite(id){if(M.seated.includes(id))return;M.seated.push(id);dock();layout();const a=C().agent(id),g='حاضر يا الرئيس شيبان، '+a.name+' في مقعده وجاهز.';line(a.name,g);C().VOICE.say(g,pitch(id));}
+  function leave(id){M.seated=M.seated.filter(x=>x!==id);hands.delete(id);note('غادر '+C().agent(id).name+' مقعده.');M.log.push({who:'',t:'(غادر '+C().agent(id).name+')'});save();dock();layout();hands_();}
+  function card(id){const st=$h('#tkhStage');st.querySelectorAll('.tkh-card').forEach(c=>c.remove());const a=C().agent(id),s=C().status(id);
+    const c=document.createElement('div');c.className='tkh-card';c.innerHTML=`<b>${esc(a.name)}</b><pre>${esc(s||'لا توجد إحصائيات محمّلة بعد. افتح مكاتب رادار النظام أولًا ليقرأ البرج حالة البوتات.')}</pre>
+      <div class="row"><button type="button" class="tkc-run" data-k="ask">امنحه الكلمة</button><button type="button" class="tkc-run" data-k="dm">محادثة منفردة</button><button type="button" class="tkc-run" data-k="out">مغادرة المقعد</button></div>`;
+    c.addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;e.stopPropagation();c.remove();if(k==='out')leave(id);else if(k==='dm')C().open(id);else speak(id);});st.appendChild(c);}
+  function ask(){const I=$h('#tkhIn'),q=I.value.trim();if(!q)return;if(!M.seated.length){note('استدعِ بوتًا واحدًا على الأقل من الشريط أو بالضغط على كرسيه.');return;}
+    I.value='';if(!M.title){M.title=q.slice(0,60);$h('#tkhTitle').value=M.title;}line('الرئيس شيبان',q,'tkc-u');$h('#tkhTopic').textContent=q;
+    M.seated.forEach(id=>hands.add(id));layout();hands_();}
+  function transcript(n){return M.log.slice(-(n||16)).map(x=>(x.who?x.who+': ':'')+x.t).join('\n');}
+  async function speak(id){if(busy)return;busy=true;hands.delete(id);hands_();const el=$h('.tkh-ch[data-id="'+id+'"]');el&&el.classList.add('talk');layout();
+    const a=C().agent(id),others=M.seated.filter(x=>x!==id).map(x=>C().agent(x).name).join('، ')||'لا أحد';
+    const ctx='أنت الآن في قاعة الاجتماعات يرأسها الرئيس شيبان. عنوان الاجتماع: '+(M.title||'—')+'. الحاضرون معك: '+others+'. تكلّم فقط حين يمنحك الرئيس الكلمة، وقد منحك إياها الآن. أجب بإيجاز (حتى 6 أسطر) بما يخص دورك وبالأرقام المتوفرة، ويمكنك البناء على كلام الحاضرين أو الاعتراض عليه بأدلة. لا تحيِّ الرئيس مرة أخرى إن كنت حيّيته في المحضر.';
+    const p=document.createElement('div');p.className='tkc-cy';log().appendChild(p);log().scrollTop=log().scrollHeight;const stop=C().cipher(p);
+    try{await C().market();const r=await C().gen(C().persona(id,ctx),[{role:'user',parts:[{text:'محضر الاجتماع حتى الآن:\n'+transcript()+'\n\nالكلمة لك الآن يا '+a.name+'.'}]}],{max:1500});stop();p.remove();
+      if(r.need)note('المحادثة تحتاج مفتاح Gemini. افتح «حاور» في أي مكتب واحفظه مرة واحدة.');
       else if(r.err)note(r.err);
-      else{const t=(r.text||'').replace(/^\s*CMD:.*$/m,'').trim()||'—';C().bubble(log(),'tkc-b',t,a.name,r.src);LOG.push(a.name+': '+t);C().VOICE.say(t,pitch(id));
+      else{const t=(r.text||'').replace(/^\s*CMD:.*$/m,'').trim()||'—';line(a.name,t+(r.cut?' …':''));C().VOICE.say(t,pitch(id));
         const m=(r.text||'').match(/^\s*CMD:\s*([\w-]+)\s*$/m);if(m&&C().CMDS[m[1]])C().offer(log(),m[1]);}}
-    catch(_){w.done();note('تعذر الاتصال.');}
+    catch(_){stop();p.remove();note('تعذر الاتصال.');}
     finally{el&&el.classList.remove('talk');busy=false;}}
-  function open(){build();const d=document.getElementById('tkHall');d.hidden=false;document.documentElement.classList.add('tk-lock');dock();requestAnimationFrame(seats);
-    if(!LOG.length)note('أهلًا بالرئيس شيبان. استدعِ من تريد إلى الطاولة، ثم اطرح سؤالك وامنح الكلمة.');}
-  addEventListener('resize',()=>{const d=document.getElementById('tkHall');if(d&&!d.hidden)seats();});
-  window.TKHALL={open,invite,leave};
+  async function end(){if(!M.log.length){note('لا يوجد محضر لحفظه بعد.');return;}if(!M.title)M.title='اجتماع '+new Date(M.at).toLocaleDateString('ar-SA-u-ca-gregory');
+    note('مدير القاعة يكتب نتائج الاجتماع…');const p=document.createElement('div');p.className='tkc-cy';log().appendChild(p);const stop=C().cipher(p);
+    try{const r=await C().gen(C().persona('meet','اكتب محضرًا ختاميًا لاجتماع ترأسه الرئيس شيبان. العنوان: '+M.title+'. الحاضرون: '+M.seated.map(x=>C().agent(x).name).join('، ')+'. اكتب بأسطر قصيرة: القرارات، المهام وصاحب كل مهمة، النقاط المعلّقة. لا تضف شيئًا لم يرد في المحضر.'),
+        [{role:'user',parts:[{text:'المحضر:\n'+transcript(60)}]}],{max:1200});stop();p.remove();M.result=(r&&r.text)||'(تعذر إنشاء النتائج الآن؛ المحضر محفوظ)';}
+    catch(_){stop();p.remove();M.result='(تعذر إنشاء النتائج الآن؛ المحضر محفوظ)';}
+    IDX.put(Object.assign({},M,{attendees:M.seated.map(x=>C().agent(x).name)}));line('مدير قاعة الاجتماعات','نتائج الاجتماع:\n'+M.result);note('حُفظ الاجتماع في الفهرس.');LS.s('tk-meeting-cur',null);}
+  function index(){const st=$h('#tkhStage').parentNode;let v=st.querySelector('.tkh-idx');if(v){v.remove();return;}v=document.createElement('div');v.className='tkh-idx';const A=IDX.all();
+    v.innerHTML='<h3>فهرس الاجتماعات · مسؤول عنه مدير قاعة الاجتماعات</h3>'+(A.length?A.map((m,i)=>`<div class="tkh-it" data-i="${i}"><b>${esc(m.title||'اجتماع')}</b><small>${new Date(m.at).toLocaleString('ar-SA-u-ca-gregory',{dateStyle:'medium',timeStyle:'short'})} · الحضور: ${esc((m.attendees||[]).join('، ')||'—')}</small><p>${esc((m.result||'').slice(0,400))}</p></div>`).join(''):'<p class="tkc-s">لا توجد اجتماعات محفوظة بعد.</p>')+'<button type="button" class="tkc-run" data-close>رجوع للقاعة</button>';
+    v.addEventListener('click',e=>{if(e.target.closest('[data-close]')){v.remove();return;}const it=e.target.closest('.tkh-it');if(!it)return;const m=A[+it.dataset.i];
+      v.innerHTML=`<h3>${esc(m.title)}</h3><div class="tkh-it"><small>${new Date(m.at).toLocaleString('ar-SA-u-ca-gregory')} · ${esc(m.owner||'')}</small><p><b>النتائج</b>\n${esc(m.result||'')}</p></div><div class="tkh-it"><p><b>المحضر</b>\n${esc(m.log.map(x=>(x.who?x.who+': ':'')+x.t).join('\n\n'))}</p></div><button type="button" class="tkc-run" data-close>رجوع للقاعة</button>`;});
+    st.appendChild(v);}
+  function start(m){M=m;hands=new Set();save();$h('#tkhLog').innerHTML='';$h('#tkhTitle').value=M.title||'';$h('#tkhTopic').textContent='بانتظار جدول أعمال الرئيس';
+    if(M.log.length)M.log.slice(-12).forEach(x=>x.who?C().bubble(log(),x.who==='الرئيس شيبان'?'tkc-u':'tkc-b',x.t,x.who):note(x.t));else note('أهلًا بالرئيس شيبان. اكتب عنوان الاجتماع، واستدعِ الحضور بالضغط على كراسيهم أو من الشريط، ثم اطرح سؤالك وامنح الكلمة.');
+    dock();layout();hands_();}
+  function open(){build();C().market();const d=document.getElementById('tkHall');d.hidden=false;document.documentElement.classList.add('tk-lock');
+    if(!M){let cur=null;try{cur=JSON.parse(LS.g('tk-meeting-cur')||'null');}catch(_){}start(cur&&cur.id?cur:fresh());}else{dock();requestAnimationFrame(layout);}}
+  window.TKHALL={open,invite:id=>{if(!M)open();invite(id);},leave:id=>leave(id),index:()=>IDX.all()};
 })();
 
 (function(){
@@ -5202,11 +5265,11 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
     {id:'data',name:'مدير البيانات',en:'DATA',office:'البيانات',floor:2,shirt:'#1F6F5C',
       role:'مسؤول عن أسعار الأسهم السعودية والأمريكية والعملات والسلع: جلبها يوميًا والتأكد من سلامتها ونشرها للموقع.',
       tasks:['جلب الشموع اليومية لكل الأصول','نشر ملف البيانات للموقع يوميًا','مزامنة الشموع وسد الفجوات','رفض أي سعر غير منطقي قبل نشره'],
-      jobs:[['pro-data',8],['resync',30]],tab:'mon'},
+      jobs:[['pro-data',8]],tab:'mon'},
     {id:'pf',name:'مدير المحفظة',en:'FINANCE',office:'المحفظة التجريبية',floor:1,shirt:'#7A4A1E',
       role:'يدير المحفظة التجريبية: يفحص الفرص عند كل إغلاق 4 ساعات، يفتح ويغلق الصفقات افتراضيًا، ويقيس الأداء.',
       tasks:['تدقيق كل فرصة بالسياق والمقاومة والفخاخ','فتح وإغلاق صفقات تجريبية','قياس نسبة النجاح مقابل التعادل','إيقاف الدخول تلقائيًا عند ضعف الأداء'],
-      jobs:[['pro-data',8],['quick',2]],tab:'mon'},
+      jobs:[['pro-data',8]],tab:'mon'},
     {id:'prof',name:'البروفيسور',en:'PROFESSOR',office:'مكتب البروفيسور',floor:1,shirt:'#2F3B33',hat:'#D8D8D8',
       role:'المدقق الأعلى في البرج: يدقق خلف كل البوتات وكل البيانات أولًا، وكل توصية تُعرض عليه بعد اكتمالها فيعتمدها أو يرفضها مع السبب. يتابع الأسواق والأخبار والأحداث من مصادر متجددة خارج المنصة، ويطوّر معرفته بنفسه، ويبحث في خفايا العملات الرقمية: السيولة والزخم وحركة الأسواق. ويدرّس بوت المحفظة (الطالب) ولا يعتمد إلا تعديلًا يجتاز كل البوابات.',
       tasks:['التدقيق اليومي خلف كل البوتات وكل البيانات','اعتماد أو رفض كل توصية مكتملة مع ذكر السبب','متابعة الأسواق والأخبار والأحداث من مصادر خارجية متجددة','مراقبة السيولة والزخم وخفايا العملات الرقمية','تطوير معرفته وقواعده بنفسه مع التحقق قبل الاعتماد','تدريس الطالب واختبار كل تعديل على التاريخ الكامل وآخر 90 يومًا','الحارس اليومي: التراجع عن أي تعديل يُضعف الأداء'],
@@ -5218,11 +5281,11 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
     {id:'rad',name:'محلل الرادار',en:'RADAR',office:'الرادار',floor:3,shirt:'#1C5F8A',
       role:'يمسح الأصول بحثًا عن الفرص، ويقيّم كل صفقة قبل عرضها (A/B/C)، ويسجل النتائج ليتعلم من الأخطاء.',
       tasks:['مسح الأسواق وعرض الفرص','تقييم الصفقة ورفض الضعيف قبل العرض','رادار أرض وسماء للعملات المتذبذبة','تسجيل النتائج وتشخيص أسباب الفشل'],
-      jobs:[['intraday',3]],tab:'rl'},
+      jobs:[['intraday',10]],tab:'rl'},
     {id:'live',name:'مدير الأسعار اللحظية',en:'LIVE',office:'اللحظي',floor:2,shirt:'#5B3D8F',
       role:'يحدّث الأسعار اللحظية وشريط الأسعار أثناء جلسات التداول، ويشغّل مسح الرادار السريع.',
       tasks:['تحديث الأسعار كل ساعة تقريبًا','تحديث ملخص الأسواق','تشغيل الرادار السريع وقت الجلسات'],
-      jobs:[['intraday',3]],tab:'mon'},
+      jobs:[['intraday',10]],tab:'mon'},
     {id:'news',name:'محرر الأخبار',en:'NEWS',office:'الأخبار',floor:2,shirt:'#8A2F3B',
       role:'يجمع أخبار كل أصل من مصادر موثوقة، ويستبعد الأخبار غير المرتبطة، ويتابع التقويم الاقتصادي.',
       tasks:['جمع أخبار كل أصل','فلترة الأخبار غير المرتبطة','متابعة مواعيد التضخم والوظائف والفائدة'],
@@ -5247,8 +5310,8 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
       role:'يولّد مقاطع الشرح الصوتي بصوتك كل أسبوع ويصحح النطق.',
       tasks:['توليد مقاطع الشرح الجديدة','تصحيح نطق الأسماء والأرقام'],
       jobs:[['voice',8*24]],tab:'pts'},
-    {id:'meet',name:'الاجتماع اليومي',en:'MEETING ROOM',office:'غرفة الاجتماعات',floor:5,room:1,
-      role:'يجمع تقارير كل المكاتب في قائمة واحدة مرتبة: ما يحتاج قرارك أولًا، ثم المتأخر، ثم الموقوف.',tasks:[]},
+    {id:'meet',name:'قاعة الاجتماعات',en:'MEETING ROOM',office:'قاعة الاجتماعات',floor:5,room:1,
+      role:'مدير القاعة: يدير اجتماعات الرئيس شيبان مع البوتات ويحفظ فهرس الاجتماعات ونتائجها، ويجمع تقارير كل المكاتب في قائمة واحدة مرتبة: ما يحتاج قرارك أولًا، ثم المتأخر، ثم الموقوف.',tasks:[]},
     {id:'lobby',name:'الاستقبال',en:'LOBBY',office:'الاستقبال',floor:6,room:1,
       role:'بوابة الموقع: هل هو مفتوح للزوار أم مغلق، وحالة رمز الدخول.',tasks:[]}];
 
@@ -5352,7 +5415,7 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
     out.mgr={s:worst([n('bad')?'bad':'ok',n('warn')?'warn':'ok',R.status==='bad'?'bad':R.status==='warn'?'warn':'ok']),
       now:`${n('ok')} يعمل · ${n('warn')} متأخر · ${n('bad')} متعطل · ${n('off')} موقوف`,facts:(R.points||[]).map(p=>p.t),
       kpi:[['تشغيلات اليوم',`${d1[0]} / ${d1[1]}`],['تشغيلات الأسبوع',`${d7[0]} / ${d7[1]}`],['آخر رصد للنظام',ago(S&&S.at)],['آخر تقرير تداول',M.updated||'—']],
-      act:n('bad')?'ابدأ بالمكاتب الحمراء في الاجتماع اليومي':(R.status==='warn'||R.status==='bad')?'كل المكاتب تعمل؛ التنبيه من أداء المحفظة التجريبية، راجع «النقاط العريضة»':'',d1,d7};
+      act:n('bad')?'ابدأ بالمكاتب الحمراء في قاعة الاجتماعات':(R.status==='warn'||R.status==='bad')?'كل المكاتب تعمل؛ التنبيه من أداء المحفظة التجريبية، راجع «النقاط العريضة»':'',d1,d7};
     out.lobby={s:S&&S.site==='closed'?'off':'ok',now:S&&S.site==='closed'?'الموقع مغلق للإصلاحات':'الموقع مفتوح للزوار',facts:[],kpi:[['حالة الموقع',S&&S.site==='closed'?'مغلق':'مفتوح'],['آخر رصد',ago(S&&S.at)]]};
     const items=[];AG.forEach(a=>{const v=out[a.id];if(!v||a.room||a.id==='mgr')return;if(v.s!=='ok')items.push({a,v});});
     items.sort((x,y)=>RANK[y.v.s]-RANK[x.v.s]);out.meet={s:items.length?worst(items.map(i=>i.v.s)):'ok',now:items.length?`${items.length} بنود على جدول الأعمال`:'لا بنود: كل المكاتب تعمل',items,facts:[],kpi:[]};
@@ -5371,7 +5434,7 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
   function room(a,v,wide){const s=v?v.s:'off';
     if(a.id==='meet'){const n=v&&v.items?v.items.length:0;
       return`<button type="button" class="sr-room sr-meet ${s}" data-ag="meet" aria-label="غرفة الاجتماعات: ${n} بنود"><span class="sr-tag"><b>${a.en}</b>${esc(a.office)}</span>
-        <div class="sr-table"><span class="sr-board">DAILY UPDATE<small>الاجتماع اليومي</small></span>${['','','','',''].map((_,i)=>`<i class="sr-chair" style="--i:${i}"></i>`).join('')}</div>
+        <div class="sr-table"><span class="sr-board">DAILY UPDATE<small>قاعة الاجتماعات</small></span>${['','','','',''].map((_,i)=>`<i class="sr-chair" style="--i:${i}"></i>`).join('')}</div>
         <span class="sr-name">${n?`${n} بنود اليوم`:'لا بنود'}</span></button>`;}
     if(a.id==='lobby'){return`<button type="button" class="sr-room sr-lobby ${s}" data-ag="lobby" aria-label="الاستقبال"><span class="sr-tag"><b>${a.en}</b>${esc(a.office)}</span>
         <div class="sr-door"><span>${s==='off'?'مغلق':'مفتوح'}</span></div><span class="sr-desk sr-rec"></span><span class="sr-name">${esc(v.now)}</span></button>`;}
@@ -5755,17 +5818,25 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
     const open=async X=>{const raw=await S.decrypt({name:'RSA-OAEP'},priv,b64(X.wk));const dk=await S.importKey('raw',raw,'AES-GCM',false,['decrypt']);
       return JSON.parse(new TextDecoder().decode(await S.decrypt({name:'AES-GCM',iv:b64(X.iv)},dk,b64(X.ct))));};
     // the voice agent's conversations (same key: only the auditor code opens them)
-    AGL=null;try{const G=await getJSON('vault/agent_log.json');if(G&&G.ct)AGL=await open(G);}catch(_){}
+    AGL=null;try{const G=await getJSON('vault/agent_log.json');if(G&&G.ct)AGL=await open(G);}catch(_){}aglDec();
     SYS=null;try{const Y=await getJSON('vault/sys.json');if(Y&&Y.ct)SYS=await open(Y);}catch(_){}
     if(!SRC.dj){try{SRC.dj=await getJSON('data.json');}catch(_){}}
     return open(B);}
   let AGL=null;
+  /* the owner's decisions on conversations that needed him, kept on this device */
+  const DEC={all(){try{return JSON.parse(localStorage.getItem('tk-agl-dec')||'{}');}catch(_){return{};}},set(k,v){const a=DEC.all();a[k]=v;try{localStorage.setItem('tk-agl-dec',JSON.stringify(a));}catch(_){}}};
+  const aglKey=x=>String(x.id||x.t||'');
+  function aglDec(){if(!AGL||!AGL.items)return;const D=DEC.all();AGL.items.forEach(x=>{const d=D[aglKey(x)];if(d){x.dec=d;if(x.fu){x.fu0=1;x.fu=false;}}});}
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-agld]');if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.k,v=b.dataset.agld,x=(AGL&&AGL.items||[]).find(i=>aglKey(i)===k);
+    DEC.set(k,v);if(x&&v==='no'&&window.TKCHAT){const q=x.cq||(x.q||[]).join(' | ');const o=TKCHAT.ORD.get('agt');TKCHAT.ORD.set('agt',(o?o+'\n':'')+'رفض الرئيس ردك على سؤال: «'+String(q).slice(0,140)+'». حسّن ردك على هذا النوع من الأسئلة.');}
+    aglDec();render();},true);
   function agHTML(){if(!AGL||!AGL.items||!AGL.items.length)return'<p class="pf-e">لا توجد محادثات مع الوكيل بعد. تُسحب المحادثات تلقائيًا كل ساعتين.</p>';
     const tf=t=>{if(!t)return'';const d=new Date(t*1000);return d.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('ar-SA-u-nu-latn',{hour:'numeric',minute:'2-digit',hour12:true});};
     const it=AGL.items,fu=it.filter(x=>x.fu).length,sat=it.filter(x=>x.sat>0),avg=sat.length?(sat.reduce((s,x)=>s+ +x.sat,0)/sat.length).toFixed(1):'—';
     const top=`<div class="pf-g"><div class="pf-c"><span>المحادثات</span><b class="num">${it.length}</b></div><div class="pf-c"><span>تتطلب تدخلًا</span><b class="num">${fu}</b></div><div class="pf-c"><span>متوسط الرضا</span><b class="num">${avg} / 5</b></div><div class="pf-c"><span>آخر سحب</span><b class="num">${esc(tf(AGL.at))}</b></div></div>`;
     return top+`<div class="agl-g">${it.map(x=>{const q=x.cq||(x.q||[]).join(' | '),zs=String(x.zd||'').split(/[|،,]/).map(z=>z.trim()).filter(Boolean);
-      return`<article class="agl-c${x.fu?' fu':''}"><div class="agl-t"><span>🕒 <bdi>${esc(tf(x.t))}</bdi>${x.dur?` · ${Math.round(x.dur/60*10)/10} د`:''}</span>${x.fu?'<span class="fu">⚠ يتطلب تدخلًا</span>':'<span class="ok">مكتمل</span>'}</div>
+      return`<article class="agl-c${x.fu?' fu':''}"><div class="agl-t"><span>🕒 <bdi>${esc(tf(x.t))}</bdi>${x.dur?` · ${Math.round(x.dur/60*10)/10} د`:''}</span>${x.fu?'<span class="fu">⚠ يتطلب تدخلًا</span>':x.dec==='ok'?'<span class="ok">✓ اعتمده الرئيس</span>':x.dec==='no'?'<span class="fu">✗ رفضه الرئيس</span>':'<span class="ok">مكتمل</span>'}</div>
+        ${x.fu||x.fu0?`<div class="agl-dec"><button type="button" data-agld="ok" data-k="${esc(aglKey(x))}" class="${x.dec==='ok'?'on':''}">✓ اعتماد الرد</button><button type="button" data-agld="no" data-k="${esc(aglKey(x))}" class="${x.dec==='no'?'on':''}">✗ رفض الرد</button></div>`:''}
         <div class="agl-s"><span>سؤال العميل</span><b>${esc(q||'—')}</b></div>
         <div class="agl-s"><span>رد الوكيل</span>${esc(x.as||x.sum||(x.a||[]).slice(0,2).join(' | ')||'—')}</div>
         ${x.ad?`<div class="agl-s"><span>الأصول</span>${esc(x.ad)}</div>`:''}
@@ -8635,7 +8706,7 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
     [['data','مدير البيانات','Data manager','DATA','#1F6F5C','rack'],['live','الأسعار اللحظية','Live prices','LIVE','#5B3D8F','tick'],['news','محرر الأخبار','News editor','NEWS','#8A2F3B','tv']],
     [['rad','محلل الرادار','Radar analyst','RADAR','#1C5F8A','radar'],['ref','المرجع العالمي','Global reference','REFERENCE','#6E5A1E','globe'],['qa','مدير الجودة','Quality manager','QUALITY','#3D6B2E','shield']],
     [['agt','الوكيل الصوتي','Voice agent','AGENT','#0E7C86','mic'],['fc','مختبر التوقع','Forecast lab','FORECAST','#5B3F8C','swing'],['vox','استوديو الصوت','Voice studio','VOICE','#4A4A7A','mic']],
-    [['meet','الاجتماع اليومي','Daily meeting','MEETING','#7A3018','meet']]];
+    [['meet','قاعة الاجتماعات','Meeting hall','MEETING','#7A3018','meet']]];
   const XI={wall:'wall',rack:'rack',safe:'safe',radar:'radar',tick:'tick',tv:'tv',mic:'mic',shield:'shield',globe:'globe',log:'log',candles:'candles',swing:'swing'};
   const hex2rgb=h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16)).join(',');
   /* a bright holo wall screen per office: icon of the job, live-looking bars and a trace line */
@@ -8977,5 +9048,5 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
   window.TIKO_AGENT={start,stop,tools,_conf:conf};
 })();
 
-</script><script>(function(){var B='9606ff7cc7',hid=0,last=0;function chk(){var now=Date.now();if(now-last<30000)return;last=now;fetch('./?nc='+now,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var B='([0-9a-f]{10})'/);if(m&&m[1]!==B){var k='wv-upd-'+m[1],n=0;try{n=+sessionStorage.getItem(k)||0;sessionStorage.setItem(k,n+1);}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){});}chk();document.addEventListener('visibilitychange',function(){if(document.hidden){hid=Date.now();}else if(hid&&Date.now()-hid>20000){chk();}});addEventListener('pageshow',function(e){if(e.persisted)chk();});addEventListener('focus',function(){if(hid&&Date.now()-hid>20000)chk();});})();</script></body>
+</script><script>(function(){var B='3bf151f251',hid=0,last=0;function chk(){var now=Date.now();if(now-last<30000)return;last=now;fetch('./?nc='+now,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var B='([0-9a-f]{10})'/);if(m&&m[1]!==B){var k='wv-upd-'+m[1],n=0;try{n=+sessionStorage.getItem(k)||0;sessionStorage.setItem(k,n+1);}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){});}chk();document.addEventListener('visibilitychange',function(){if(document.hidden){hid=Date.now();}else if(hid&&Date.now()-hid>20000){chk();}});addEventListener('pageshow',function(e){if(e.persisted)chk();});addEventListener('focus',function(){if(hid&&Date.now()-hid>20000)chk();});})();</script></body>
 </html>
