@@ -128,6 +128,18 @@ def stocks_full(status):
                     d = d + fresh
                     obj['d'] = [x[:6] for x in d]
                     status.setdefault('notes', []).append(f'{c}: {len(fresh)} daily bar(s) rebuilt from 1h')
+            if len(d) < 60 and os.path.exists(f'{ROOT}/{kind}/{c}.json'):
+                # Yahoo sometimes trims a symbol's daily history: keep the saved history and append the newer sessions.
+                try:
+                    old = json.load(open(f'{ROOT}/{kind}/{c}.json')).get('d') or []
+                    t0 = d[0][0] if d else None
+                    keep = [list(x[:6]) + [dt.datetime.fromtimestamp(x[0], dt.timezone.utc).date().isoformat()] for x in old if t0 is None or x[0] < t0]
+                    if len(keep) + len(d) >= 60:
+                        d = keep + d
+                        obj['d'] = [x[:6] for x in d]
+                        status.setdefault('notes', []).append(f'{c}: daily history kept from the saved file ({len(keep)} rows)')
+                except Exception as e:
+                    status.setdefault('notes', []).append(f'{c} keep: {str(e)[:60]}')
             if len(obj['m']) < 12 and len(d) >= 60:
                 obj['m'] = monthly_from(d)
             if len(d) < 60:

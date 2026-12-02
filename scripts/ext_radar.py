@@ -175,7 +175,8 @@ def analyse(mk, sym, b, h1, d):
         warn.append((f'في تاريخ هذا السهم: {N} حالة هبوط حاد مشابهة، متوسطها {pc(ev)} بعد التكاليف.', f"In this stock's history: {N} similar sharp drops, averaging {pc(ev)} after costs."))
     score = (100 if flush else 0) + (20 if reach else 0) + (ev * 20 if N >= 8 else 0) + (50 - r) / 2 + max(0, -d3)
     rd = lambda v: None if v is None else round(v, 6 if v < 1 else 4)
-    return {'id': sym, 'mk': mk, 'ok': bool(flush and reach), 'flush': flush, 'reach': reach, 'score': round(score, 2),
+    bad_hist = N >= 8 and ev is not None and ev < 0   # similar past flushes lost money after costs -> not a recommendation
+    return {'id': sym, 'mk': mk, 'ok': bool(flush and reach and not bad_hist), 'flush': flush, 'reach': reach, 'score': round(score, 2),
             'price': rd(price), 'buy': rd(price), 'tgt': rd(tgt), 'stop': rd(stop), 'tp': round(tp, 3), 'sl': round(sl, 3), 'rr': round(tp / sl, 3),
             'rsi': round(r, 1), 'd3': round(d3, 2), 'atrP': round(atrP, 3), 'S1': rd(S1), 'N': N, 'N0': N0,
             'pHit': round(hit / N, 3) if N else 0, 'pStop': round(stp / N, 3) if N else 0,
