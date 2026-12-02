@@ -4896,7 +4896,7 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
     d.querySelector('[data-mis]').onclick=()=>{const m=$('#tkcMis');m.hidden=!m.hidden;$('#tkcGh').hidden=!!LS.g('tk-gh-m');};
     $('#tkcGhSave').onclick=()=>{const v=$('#tkcGhIn').value.trim();if(v.length<20)return;LS.s('tk-gh-m',v);$('#tkcGhIn').value='';$('#tkcGh').hidden=true;sys('حُفظ مفتاح المهام السرية على هذا الجهاز. مفتاح FIX لم يتغير.');};
     $('#tkcGhNew').onclick=()=>{$('#tkcGh').hidden=false;$('#tkcGhIn').focus();};
-    $('#tkcMisSend').onclick=async()=>{const v=$('#tkcMisIn').value.trim();if(!v)return;const r=await MIS.send(BOT,v);if(r.ok){$('#tkcMisIn').value='';$('#tkcMis').hidden=true;sys('أُرسلت المهمة رقم '+r.n+' إلى البروفيسور. ينفّذها في جولته اليومية وتظهر نتيجتها في سجل المهام.');}else{sys(r.msg);if(r.bad){LS.s('tk-gh-m',null);$('#tkcGh').hidden=false;$('#tkcGhIn').focus();}}};
+    $('#tkcMisSend').onclick=async()=>{const b=$('#tkcMisSend'),v=$('#tkcMisIn').value.trim();if(!v||b.disabled)return;b.disabled=true;b.style.opacity=.5;let r;try{r=await MIS.send(BOT,v);}finally{b.disabled=false;b.style.opacity='';}if(r.ok){$('#tkcMisIn').value='';$('#tkcMis').hidden=true;sys('أُرسلت المهمة رقم '+r.n+' إلى البروفيسور. ينفّذها في جولته اليومية وتظهر نتيجتها في سجل المهام.');}else{sys(r.msg);if(r.bad){LS.s('tk-gh-m',null);$('#tkcGh').hidden=false;$('#tkcGhIn').focus();}}};
     $('#tkcMisList').onclick=async()=>{sys('جارٍ جلب سجل المهام…');const L0=await MIS.list();if(!L0){sys('سجل المهام يحتاج مفتاح GitHub.');return;}if(L0.err!==undefined){sys('تعذر جلب السجل ('+L0.err+'). قد يحتاج المفتاح صلاحية wave-src.');return;}
       if(!L0.length){sys('لا توجد مهام بعد.');return;}L0.forEach(m=>bubble(L(),'tkc-b',(m.state==='closed'?'✔ منجزة':'⏳ قيد التنفيذ')+' · #'+m.n+' · '+m.title+(m.last?'\n\n'+m.last.slice(0,1500):''),'سجل المهام'));};
     $('#tkcForm').onsubmit=e=>{e.preventDefault();send();};
@@ -5564,7 +5564,12 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
         const dur=x=>x.run_started_at&&x.updated_at&&x.status==='completed'?Math.round((Date.parse(x.updated_at)-Date.parse(x.run_started_at))/1000):null;
         w.last={st:L.status,c:L.conclusion,at:L.created_at,ev:L.event,dur:dur(L),url:L.html_url,id:L.id};if(ok)w.ok_at=ok.created_at;
         w.runs=rs.slice(0,8).map(x=>({at:x.created_at,c:x.conclusion||x.status,dur:dur(x),ev:x.event,url:x.html_url}));});
-      S.live=Date.now();}catch(_){}return S;}
+      S.live=Date.now();heal(S);}catch(_){}return S;}
+  /* self-heal: if GitHub stopped running a data job on schedule, the owner's device starts it (at most once every 3 hours per job) */
+  const STALE={'pro-data':6,'intraday':2,'agent-log':30};
+  function heal(S){if(!TK.get()||!S.wf)return;Object.entries(STALE).forEach(([n,h])=>{const w=S.wf[n],L=w&&w.last;if(!L||L.st!=='completed')return;
+      if(Date.now()-Date.parse(L.at)<h*3600e3)return;const k='tk-heal-'+n;let t=0;try{t=+localStorage.getItem(k)||0;}catch(_){}if(Date.now()-t<3*3600e3)return;
+      try{localStorage.setItem(k,String(Date.now()));}catch(_){}dispatch(n);});}
   async function dispatch(name){const t=TK.get();if(!t)return{ok:false,need:true};
     try{const r=await fetch(`${GH}/actions/workflows/${name}.yml/dispatches`,{method:'POST',headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify({ref:'main'})});
       if(r.status===204)return{ok:true};return{ok:false,msg:r.status===401||r.status===403?'المفتاح غير صالح أو لا يملك صلاحية تشغيل المهام':r.status===404?'المهمة غير موجودة':'رفض GitHub الطلب ('+r.status+')'};}
@@ -9117,5 +9122,5 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
   window.TIKO_AGENT={start,stop,tools,_conf:conf};
 })();
 
-</script><script>(function(){var B='5d362e67b0',hid=0,last=0;function chk(){var now=Date.now();if(now-last<30000)return;last=now;fetch('./?nc='+now,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var B='([0-9a-f]{10})'/);if(m&&m[1]!==B){var k='wv-upd-'+m[1],n=0;try{n=+sessionStorage.getItem(k)||0;sessionStorage.setItem(k,n+1);}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){});}chk();document.addEventListener('visibilitychange',function(){if(document.hidden){hid=Date.now();}else if(hid&&Date.now()-hid>20000){chk();}});addEventListener('pageshow',function(e){if(e.persisted)chk();});addEventListener('focus',function(){if(hid&&Date.now()-hid>20000)chk();});})();</script></body>
+</script><script>(function(){var B='f86aa0e0f8',hid=0,last=0;function chk(){var now=Date.now();if(now-last<30000)return;last=now;fetch('./?nc='+now,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var B='([0-9a-f]{10})'/);if(m&&m[1]!==B){var k='wv-upd-'+m[1],n=0;try{n=+sessionStorage.getItem(k)||0;sessionStorage.setItem(k,n+1);}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){});}chk();document.addEventListener('visibilitychange',function(){if(document.hidden){hid=Date.now();}else if(hid&&Date.now()-hid>20000){chk();}});addEventListener('pageshow',function(e){if(e.persisted)chk();});addEventListener('focus',function(){if(hid&&Date.now()-hid>20000)chk();});})();</script></body>
 </html>
