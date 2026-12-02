@@ -4825,7 +4825,7 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
     stop(){try{this.rec&&this.rec.stop();}catch(_){}}};
 
   /* ---------- shared look ---------- */
-  const css=`.tkc-open,.tkh-open{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0;padding:11px 16px;width:100%;border-radius:16px;cursor:pointer;color:#eaf6ff;font:700 14px inherit;letter-spacing:.2px;
+  const css=`.tkc-open,.tkh-open{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0;padding:11px 16px;width:100%;border-radius:16px;cursor:pointer;color:#eaf6ff;font-weight:700;font-size:14px;font-family:inherit;letter-spacing:.2px;
   background:linear-gradient(135deg,rgba(14,32,62,.9),rgba(40,20,80,.85));border:1px solid rgba(140,200,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 30px -14px rgba(111,227,255,.7);overflow:hidden}
 .tkc-open::before,.tkh-open::before{content:"";position:absolute;inset:-40% -10%;background:conic-gradient(from 0deg,transparent 0 70%,rgba(111,227,255,.25) 80%,transparent 90%);animation:tkcSpin 5s linear infinite;pointer-events:none}
 .tkh-open{background:linear-gradient(135deg,rgba(60,42,8,.9),rgba(30,22,60,.9));border-color:rgba(246,226,122,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 30px -14px rgba(246,226,122,.7)}
@@ -4841,21 +4841,32 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
 .tkc-tools{margin-inline-start:auto;display:flex;gap:4px}
 .tkc-ib{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#dbe7f7;width:34px;height:34px;border-radius:10px;font-size:15px;cursor:pointer;display:grid;place-items:center}
 .tkc-ib.on{background:rgba(111,227,255,.18);border-color:rgba(111,227,255,.6);color:#fff}
-.tkc-log{flex:1;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-height:180px}
+.tkc-log{flex:1;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-height:90px}
 .tkc-m{max-width:88%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.75;white-space:pre-wrap;word-break:break-word}
 .tkc-u{align-self:flex-start;background:#1d3a5f}.tkc-b{align-self:flex-end;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08)}
 .tkc-m .who{display:block;font-size:11px;color:#f6e27a;margin-bottom:2px;font-weight:700}
 .tkc-src{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.tkc-src a{font-size:11px;color:#8fe6ff;text-decoration:none;border:1px solid rgba(111,227,255,.3);border-radius:8px;padding:2px 7px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tkc-s{align-self:center;color:#8fa0bd;font-size:12px;text-align:center}
 .tkc-cy{align-self:flex-end;font:600 13px ui-monospace,Menlo,monospace;color:#6fe3ff;letter-spacing:1px;direction:ltr;padding:9px 12px;border-radius:14px;border:1px solid rgba(111,227,255,.25);background:rgba(111,227,255,.06);text-shadow:0 0 8px rgba(111,227,255,.7)}
-.tkc-run{align-self:flex-end;border:1px solid #f6e27a;background:rgba(246,226,122,.12);color:#f6e27a;border-radius:10px;padding:8px 12px;font:600 13px inherit;cursor:pointer}
+.tkc-run{align-self:flex-end;border:1px solid #f6e27a;background:rgba(246,226,122,.12);color:#f6e27a;border-radius:10px;padding:8px 12px;font-weight:600;font-size:13px;font-family:inherit;cursor:pointer}
 .tkc-f{display:flex;gap:8px;padding:10px 12px;border-top:1px solid rgba(255,255,255,.08)}
-.tkc-f textarea{flex:1;resize:none;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:#fff;padding:10px 12px;font:14px inherit}
-.tkc-f button[type=submit]{border:0;border-radius:12px;padding:0 16px;background:linear-gradient(135deg,#6fe3ff,#8b5cf6);color:#04121f;font:800 14px inherit;cursor:pointer}
-.tkc-chips{display:flex;gap:6px;padding:0 12px 8px;overflow-x:auto}.tkc-chips button{flex:0 0 auto;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#cfe0f5;border-radius:999px;padding:5px 11px;font:600 12px inherit;cursor:pointer}
-.tkc-key,.tkc-ord{display:grid;gap:8px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.06)}.tkc-key input,.tkc-ord textarea{border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:#fff;padding:10px;font:13px inherit}
+.tkc-f textarea{flex:1;resize:none;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:#fff;padding:10px 12px;font-size:14px;font-family:inherit}
+.tkc-f button[type=submit]{border:0;border-radius:12px;padding:0 16px;background:linear-gradient(135deg,#6fe3ff,#8b5cf6);color:#04121f;font-weight:800;font-size:14px;font-family:inherit;cursor:pointer}
+.tkc-chips{display:flex;gap:6px;padding:0 12px 8px;overflow-x:auto}.tkc-chips button{flex:0 0 auto;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#cfe0f5;border-radius:999px;padding:5px 11px;font-weight:600;font-size:12px;font-family:inherit;cursor:pointer}
+.tkc-key,.tkc-ord{display:grid;gap:8px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.06);max-height:48vh;overflow:auto;flex:0 0 auto}.tkc-key input,.tkc-ord textarea{border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);color:#fff;padding:10px;font-size:13px;font-family:inherit}
 .tkc-key input{font-family:monospace;direction:ltr}.tkc-ord textarea{min-height:70px;resize:vertical}
-.tkc-key p,.tkc-ord p{margin:0;color:#9fb0c8;font-size:12px;line-height:1.7}`;
+.tkc-key p,.tkc-ord p{margin:0;color:#9fb0c8;font-size:12px;line-height:1.7}
+.tkc-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:2px 12px 10px}
+.tkc-tiles button{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:8px 4px 7px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));color:#e3ecf8;font-weight:700;font-size:12px;line-height:1.25;font-family:inherit;cursor:pointer;text-align:center}
+.tkc-tiles button i{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;color:var(--k);background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--k) 30%,transparent),color-mix(in srgb,var(--k) 8%,transparent));border:1px solid color-mix(in srgb,var(--k) 45%,transparent);box-shadow:0 0 16px -4px var(--k)}
+.tkc-tiles button i svg{width:21px;height:21px}
+.tkc-tiles button span{display:block;width:100%;overflow-wrap:anywhere}
+.tkc-tiles .t-mis{--k:#f6e27a;border-color:rgba(246,226,122,.4)}.tkc-tiles .t-rep{--k:#6fe3ff}.tkc-tiles .t-news{--k:#7dffa0}.tkc-tiles .t-ok{--k:#c4a3ff}
+.tkc-tiles button:active,.tkc-mact button:active{transform:scale(.97)}
+.tkc-mact{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:6px}.tkc-mact button span{overflow:hidden;text-overflow:ellipsis}
+.tkc-mact button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;padding:10px 6px;white-space:nowrap;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#dfe9f7;font-weight:700;font-size:12.5px;font-family:inherit;cursor:pointer}
+.tkc-mact button i{display:grid;place-items:center;flex:0 0 auto}.tkc-mact button svg{width:19px;height:19px}
+.tkc-mact button.go{border-color:rgba(246,226,122,.7);background:linear-gradient(135deg,rgba(246,226,122,.25),rgba(246,226,122,.08));color:#f6e27a}`;
   function style(){if(document.getElementById('tkcCss'))return;const s=document.createElement('style');s.id='tkcCss';s.textContent=css;document.head.appendChild(s);}
 
   /* cipher shown while a bot is thinking */
@@ -4869,9 +4880,9 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
       <div class="tkc-tools"><button type="button" class="tkc-ib" id="tkcMic" aria-label="تحدث">🎙</button><button type="button" class="tkc-ib" id="tkcSpk" aria-label="قراءة الردود بالصوت">🔊</button><button type="button" class="tkc-ib" id="tkcOrd" aria-label="الأوامر الدائمة">⚙</button><button type="button" class="tkc-ib" id="tkcClr" aria-label="بدء محادثة جديدة">↺</button><button type="button" class="tkc-ib" id="tkcX" aria-label="إغلاق">×</button></div></div>
       <div class="tkc-ord" id="tkcOrdBox" hidden><p>أوامرك الدائمة. يلتزم بها البوت في كل رد دون أن تكررها.</p><textarea id="tkcOrdAll" placeholder="لكل البوتات"></textarea><textarea id="tkcOrdOne" placeholder="لهذا البوت فقط"></textarea><button type="button" class="tkc-run" id="tkcOrdSave">حفظ الأوامر</button></div>
       <div class="tkc-key" id="tkcKey" hidden><p>لتفعيل المحادثة على هذا الجهاز الصق مفتاح Gemini. يُحفظ في متصفحك فقط.</p><input id="tkcKeyIn" type="password" autocomplete="off" placeholder="مفتاح Gemini"><button type="button" class="tkc-run" id="tkcKeySave">حفظ المفتاح</button></div>
-      <div class="tkc-ord" id="tkcMis" hidden><p>مهمة سرية يُنفّذها البروفيسور وفريقه في جولته اليومية: بحث خارج المنصة، أو بناء وتعديل. تُحفظ في المستودع الخاص فقط، والنتيجة تصلك هنا في «سجل المهام».</p><div class="tkc-key" id="tkcGh" style="padding:0;border:0"><p>مفتاح المهام السرية (يحتاج صلاحية Issues: Read and write على wave-src). الصقه هنا مرة واحدة، ولا يغيّر مفتاح FIX:</p><input id="tkcGhIn" type="password" autocomplete="off" placeholder="github_pat_…"><button type="button" class="tkc-run" id="tkcGhSave">حفظ المفتاح</button></div><textarea id="tkcMisIn" placeholder="اكتب المهمة بالتفصيل"></textarea><div class="tkc-chips" style="padding:0"><button type="button" id="tkcMisSend">أرسل المهمة</button><button type="button" id="tkcMisList">📁 سجل المهام</button><button type="button" id="tkcGhNew">🔑 تغيير المفتاح</button></div></div>
+      <div class="tkc-ord" id="tkcMis" hidden><p>مهمة سرية يُنفّذها البروفيسور وفريقه في جولته اليومية: بحث خارج المنصة، أو بناء وتعديل. تُحفظ في المستودع الخاص فقط، والنتيجة تصلك هنا في «سجل المهام».</p><div class="tkc-key" id="tkcGh" style="padding:0;border:0"><p>مفتاح المهام السرية (يحتاج صلاحية Issues: Read and write على wave-src). الصقه هنا مرة واحدة، ولا يغيّر مفتاح FIX:</p><input id="tkcGhIn" type="password" autocomplete="off" placeholder="github_pat_…"><button type="button" class="tkc-run" id="tkcGhSave">حفظ المفتاح</button></div><textarea id="tkcMisIn" placeholder="اكتب المهمة بالتفصيل"></textarea><div class="tkc-mact"><button type="button" id="tkcMisSend" class="go"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg></i><span>أرسل المهمة</span></button><button type="button" id="tkcMisList"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M8 12h8M8 15.5h5" stroke-linecap="round"/></svg></i><span>سجل المهام</span></button><button type="button" id="tkcGhNew"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14.5 8.5l2 2"/></svg></i><span>المفتاح</span></button></div></div>
       <div class="tkc-log" id="tkcLog"></div>
-      <div class="tkc-chips"><button type="button" data-mis="1">🕵 مهمة سرية</button><button type="button" data-q="أعطني تقرير حالتك الآن بالأرقام">📊 تقرير الحالة</button><button type="button" data-q="ما آخر الأخبار والأحداث المؤثرة على الأسواق اليوم؟">🌐 أحدث الأخبار</button><button type="button" data-q="راجع هذا التحليل واعتمده أو ارفضه مع السبب: ">⚖ اعتماد / رفض</button></div>
+      <div class="tkc-tiles"><button type="button" data-mis="1" class="t-mis"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><rect x="9" y="10.5" width="6" height="5" rx="1"/><path d="M10.2 10.5V9a1.8 1.8 0 013.6 0v1.5"/></svg></i><span>مهمة سرية</span></button><button type="button" class="t-rep" data-q="أعطني تقرير حالتك الآن بالأرقام"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6" rx="1"/><rect x="10.5" y="7" width="3" height="10" rx="1"/><rect x="15.5" y="4" width="3" height="13" rx="1"/></svg></i><span>تقرير الحالة</span></button><button type="button" class="t-news" data-q="ما آخر الأخبار والأحداث المؤثرة على الأسواق اليوم؟"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.2 3.8 8.5s-1.2 6.1-3.8 8.5c-2.6-2.4-3.8-5.2-3.8-8.5S9.4 5.9 12 3.5z"/></svg></i><span>أحدث الأخبار</span></button><button type="button" class="t-ok" data-q="راجع هذا التحليل واعتمده أو ارفضه مع السبب: "><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7l-2.5 6a2.5 2.5 0 005 0zM19 7l-2.5 6a2.5 2.5 0 005 0z"/></svg></i><span>اعتماد / رفض</span></button></div>
       <form class="tkc-f" id="tkcForm"><textarea id="tkcIn" placeholder="اكتب أمرك أو سؤالك…" aria-label="رسالتك"></textarea><button type="submit">إرسال</button></form>`;
     document.body.appendChild(d);const $=s=>d.querySelector(s);
     $('#tkcX').onclick=()=>{d.hidden=true;VOICE.stop();try{speechSynthesis.cancel();}catch(_){}};
@@ -4881,7 +4892,7 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
     $('#tkcClr').onclick=()=>{MEM.clear(BOT.id);$('#tkcLog').innerHTML='';sys('محادثة جديدة مع '+BOT.name+'.');};
     const spk=$('#tkcSpk');spk.classList.toggle('on',VOICE.on);spk.onclick=()=>{VOICE.on=!VOICE.on;LS.s('tk-voice',VOICE.on?'1':null);spk.classList.toggle('on',VOICE.on);if(!VOICE.on)try{speechSynthesis.cancel();}catch(_){}};
     const mic=$('#tkcMic');mic.onclick=()=>{if(VOICE.rec){VOICE.stop();return;}mic.classList.add('on');VOICE.listen(t=>{$('#tkcIn').value=t;send();},e=>{mic.classList.remove('on');if(e==='no')sys('الإملاء الصوتي غير متاح في هذا المتصفح.');});};
-    d.querySelectorAll('.tkc-chips button[data-q]').forEach(b=>b.onclick=()=>{const I=$('#tkcIn');I.value=b.dataset.q;I.focus();});
+    d.querySelectorAll('.tkc-tiles button[data-q]').forEach(b=>b.onclick=()=>{const I=$('#tkcIn');I.value=b.dataset.q;I.focus();});
     d.querySelector('[data-mis]').onclick=()=>{const m=$('#tkcMis');m.hidden=!m.hidden;$('#tkcGh').hidden=!!LS.g('tk-gh-m');};
     $('#tkcGhSave').onclick=()=>{const v=$('#tkcGhIn').value.trim();if(v.length<20)return;LS.s('tk-gh-m',v);$('#tkcGhIn').value='';$('#tkcGh').hidden=true;sys('حُفظ مفتاح المهام السرية على هذا الجهاز. مفتاح FIX لم يتغير.');};
     $('#tkcGhNew').onclick=()=>{$('#tkcGh').hidden=false;$('#tkcGhIn').focus();};
@@ -4925,163 +4936,108 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
   window.TKCHAT={market,MIS,open,key:KEY,gen,persona,status,agents,agent,ICON,VOICE,MEM,ORD,CMDS,offer,cipher,style,bubble};
 })();
 
-/* قاعة الاجتماعات: a long board table with one chair for every bot plus the president's chair. The owner calls bots in,
-   they take their own chair (absent bots leave their chair empty), raise a hand after each question and speak only when
-   given the floor. Each meeting has a title, a transcript and a result written by the hall manager; all meetings are kept
-   in an index on this device. Uses TKCHAT's engine and voice. */
+/* قاعة الاجتماعات: a fixed top-down board room (no 3D, nothing moves). Six chairs on each side of a long table, the
+   president at its head, a wall screen with the topic and the latest answer. The owner calls bots in by tapping their empty
+   chair, gives the floor by tapping a seated chair, or lets everyone answer in order. A bot named in the owner's message
+   answers without waiting; a bot named in another bot's answer may answer next (at most three hand-offs per question).
+   Each meeting has a title, a transcript and a result written by the hall manager, kept in an index on this device. */
 (function(){
   const C=()=>window.TKCHAT;const SKIP={mgr:1,lobby:1,meet:1};
   const LS={g(k){try{return localStorage.getItem(k);}catch(_){return null;}},s(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v);}catch(_){}}};
   const IDX={all(){try{return JSON.parse(LS.g('tk-meetings')||'[]');}catch(_){return[];}},put(m){const a=IDX.all().filter(x=>x.id!==m.id);a.unshift(m);LS.s('tk-meetings',JSON.stringify(a.slice(0,60)));}};
-  let M=null,hands=new Set(),busy=false;
+  let M=null,hands=new Set(),busy=false,Q=[],running=false,hops=0;
   const staff=()=>C().agents().filter(a=>!SKIP[a.id]&&!a.room);
   const fresh=()=>({id:'m'+Date.now(),title:'',at:new Date().toISOString(),seated:[],log:[],result:'',owner:'مدير قاعة الاجتماعات'});
   const save=()=>{if(M)LS.s('tk-meeting-cur',JSON.stringify(M));};
   const PAL={data:['#45e0b0','#0d5c48'],pf:['#ffb35c','#6b3a0a'],prof:['#e8eef9','#46536e'],stu:['#9fd4ff','#1e4f80'],rad:['#6fe3ff','#0b4870'],live:['#ffe66f','#7a5c00'],news:['#ff8a8a','#701c1c'],
     agt:['#c4a3ff','#3d1d7a'],qa:['#7dffa0','#17602f'],ref:['#7fc8ff','#173a70'],fc:['#ff9ee0','#6d1752'],vox:['#b6a0ff','#2c1a66']};
+  const SHORT={data:'البيانات',pf:'المحفظة',prof:'البروفيسور',stu:'الطالب',rad:'الرادار',live:'الأسعار اللحظية',news:'الأخبار',agt:'الوكيل الصوتي',qa:'الجودة',ref:'المرجع العالمي',fc:'مختبر التوقع',vox:'استوديو الصوت'};
+  /* names that call a bot: its full name plus a few unambiguous short forms */
+  const ALIAS={prof:['بروفيسور','البروف'],stu:['الطالب'],rad:['محلل الرادار'],data:['مدير البيانات'],pf:['مدير المحفظة'],live:['الأسعار اللحظية'],news:['محرر الأخبار'],
+    agt:['الوكيل الصوتي'],qa:['مدير الجودة'],ref:['مدقق المرجع'],fc:['مختبر التوقع'],vox:['استوديو الصوت']};
+  const SKIN=['#f2c9a0','#e0ac7e','#c98d5f','#f5d2b0','#d9a172','#b97a4d'];
   const hue=id=>PAL[id]||['#6fe3ff','#1d3b6b'];
   const pitch=id=>.85+((id.charCodeAt(0)+id.length)%5)*.07;
   const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const norm=s=>String(s||'').replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
+  /* bots named in a text, in the order they appear */
+  function named(t,except){const T=norm(t),hits=[];staff().forEach(a=>{if(a.id===except)return;const keys=[a.name].concat(ALIAS[a.id]||[]);let at=-1;
+      keys.forEach(k=>{const i=T.indexOf(norm(k));if(i>=0&&(at<0||i<at))at=i;});if(at>=0)hits.push([at,a.id]);});return hits.sort((x,y)=>x[0]-y[0]).map(x=>x[1]);}
+
   const css=`.tkh{position:fixed;inset:0;z-index:2147482990;display:flex;flex-direction:column;direction:rtl;color:#eef3fb;background:radial-gradient(120% 70% at 50% 0%,#1d1640 0%,#0a0d1c 55%,#04060d 100%);padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
 .tkh[hidden]{display:none}
 .tkh-top{display:flex;align-items:center;gap:10px;padding:10px 14px 6px}
 .tkh-top b{font-size:16px}.tkh-top small{display:block;color:#a9b4d0;font-size:11px}
-.tkh-title{display:flex;gap:8px;padding:0 14px 8px}.tkh-title input{flex:1;min-width:0;border-radius:10px;border:1px solid rgba(246,226,122,.35);background:rgba(246,226,122,.06);color:#fff;padding:8px 10px;font:600 13px inherit}
-.tkh-title button{flex:0 0 auto;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#e6eefb;padding:0 10px;font:700 12px inherit;cursor:pointer}
+.tkh-title{display:flex;gap:8px;padding:0 14px 8px}.tkh-title input{flex:1;min-width:0;border-radius:10px;border:1px solid rgba(246,226,122,.35);background:rgba(246,226,122,.06);color:#fff;padding:8px 10px;font-weight:600;font-size:13px;font-family:inherit}
+.tkh-title button{flex:0 0 auto;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#e6eefb;padding:0 10px;font-weight:700;font-size:12px;font-family:inherit;cursor:pointer}
 .tkh-title button.end{border-color:rgba(246,226,122,.6);color:#f6e27a}
-.tkh-stage{position:relative;height:min(44vh,400px);flex:0 0 auto;overflow:hidden}
-.tkh-wall{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:min(70%,420px);height:22%;border-radius:10px;border:1px solid rgba(111,227,255,.4);background:linear-gradient(180deg,rgba(10,30,60,.9),rgba(6,12,28,.92));box-shadow:0 0 40px rgba(111,227,255,.18);display:grid;place-items:center;text-align:center;padding:4px 10px;overflow:hidden}
-.tkh-wall i{font:700 9.5px ui-monospace,monospace;color:#6fe3ff;letter-spacing:3px;direction:ltr;font-style:normal}.tkh-wall p{margin:3px 0 0;font-size:12px;line-height:1.45;max-height:2.9em;overflow:hidden}
-.tkh-floor{position:absolute;inset:auto -30% -40% -30%;height:85%;transform:perspective(500px) rotateX(62deg);background:repeating-linear-gradient(90deg,rgba(111,227,255,.07) 0 1px,transparent 1px 46px),repeating-linear-gradient(0deg,rgba(111,227,255,.07) 0 1px,transparent 1px 46px);mask-image:radial-gradient(closest-side,#000,transparent)}
-.tkh-table{position:absolute;background:linear-gradient(180deg,#4a3524,#2a1c12 60%,#1c120b);border-radius:14px;box-shadow:0 24px 50px rgba(0,0,0,.7),inset 0 0 0 2px rgba(246,226,122,.55),inset 0 0 40px rgba(0,0,0,.45)}
-.tkh-table::after{content:"";position:absolute;inset:10% 18%;border-radius:10px;background:linear-gradient(180deg,rgba(111,227,255,.18),rgba(111,227,255,.04));box-shadow:0 0 22px rgba(111,227,255,.25) inset}
-.tkh-ch{position:absolute;width:54px;height:66px;margin:-46px 0 0 -27px;text-align:center;transition:opacity .4s;cursor:pointer;transform-origin:50% 80%}
-.tkh-ch .back{position:absolute;left:9px;right:9px;top:8px;height:34px;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,#2c3552,#141a2b);border:1px solid rgba(255,255,255,.12)}
-.tkh-ch .seat{position:absolute;left:5px;right:5px;top:38px;height:12px;border-radius:5px;background:#1b2238;border:1px solid rgba(255,255,255,.1)}
-.tkh-ch .pp{position:absolute;left:50%;top:0;width:34px;margin-left:-17px;opacity:0;transform:translateY(-14px) scale(.7);transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1)}
+.tkh-stage{position:relative;flex:0 0 auto;padding:0 12px 6px}
+.tkh-room{max-width:760px;margin:0 auto;border-radius:18px;padding:10px 10px 12px;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01)),repeating-linear-gradient(90deg,rgba(111,227,255,.05) 0 1px,transparent 1px 34px),repeating-linear-gradient(0deg,rgba(111,227,255,.05) 0 1px,transparent 1px 34px);border:1px solid rgba(111,227,255,.14)}
+.tkh-wall{border-radius:12px;border:1px solid rgba(111,227,255,.45);background:linear-gradient(180deg,#0a1e3c,#060c1c);box-shadow:0 0 34px rgba(111,227,255,.16),inset 0 0 0 3px #02050c;padding:7px 12px 8px;margin:0 auto 12px;max-width:560px;min-height:58px}
+.tkh-wall i{display:flex;justify-content:space-between;font:700 9.5px ui-monospace,monospace;color:#6fe3ff;letter-spacing:2px;direction:ltr;font-style:normal}
+.tkh-wall i em{font-style:normal;color:#f6e27a;letter-spacing:0;font-family:inherit}
+.tkh-wall p{margin:4px 0 0;font-size:12.5px;line-height:1.55;max-height:4.7em;overflow:hidden;color:#e7f1ff}.tkh-wall p b{color:#f6e27a}
+.tkh-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));column-gap:10px}
+.tkh-mid{display:grid;grid-template-columns:74px 1fr;align-items:center;gap:10px;margin:8px 0}
+.tkh-table{height:64px;border-radius:14px;background:linear-gradient(180deg,#4a3524,#2a1c12 60%,#1c120b);box-shadow:0 14px 30px rgba(0,0,0,.55),inset 0 0 0 2px rgba(246,226,122,.5);position:relative}
+.tkh-table::after{content:"";position:absolute;inset:16px 9%;border-radius:8px;background:linear-gradient(90deg,rgba(111,227,255,.05),rgba(111,227,255,.22),rgba(111,227,255,.05));box-shadow:0 0 18px rgba(111,227,255,.2) inset}
+.tkh-ch{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:12px;padding:3px 0}
+.tkh-row.bot .tkh-ch{flex-direction:column-reverse}
+.tkh-ch .st{position:relative;width:46px;height:50px}
+.tkh-ch .bk{position:absolute;left:5px;right:5px;bottom:2px;height:34px;border-radius:11px 11px 5px 5px;background:linear-gradient(180deg,#2c3552,#141a2b);border:1px solid rgba(255,255,255,.14)}
+.tkh-row.bot .tkh-ch .bk{bottom:auto;top:2px;border-radius:5px 5px 11px 11px}
+.tkh-ch .pp{position:absolute;left:50%;top:2px;width:40px;margin-left:-20px;opacity:0;transform:scale(.6);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}
 .tkh-ch.on .pp{opacity:1;transform:none}
-.tkh-ch .hd{display:block;width:17px;height:17px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe3c4,#d9a77a 70%,#8a5a3a)}
-.tkh-ch .bd{display:block;width:30px;height:24px;margin:2px auto 0;border-radius:12px 12px 6px 6px;background:radial-gradient(circle at 35% 25%,var(--c1),var(--c2));box-shadow:0 0 10px var(--c1)}
-.tkh-ch em{position:absolute;left:-18px;right:-18px;top:54px;font-style:normal;font-size:10px;line-height:1.2;color:#cfd8ea;text-shadow:0 1px 3px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tkh-ch:not(.on){opacity:.45}.tkh-ch:not(.on) em{color:#7f8aa3}
-.tkh-ch.talk .bd{animation:tkhTalk .45s ease-in-out infinite alternate}.tkh-ch.hand .pp::before{content:"✋";position:absolute;top:-16px;right:-10px;font-size:15px;animation:tkhBob 1s ease-in-out infinite}
-.tkh-ch.boss{width:70px;height:80px;margin:-56px 0 0 -35px}.tkh-ch.boss .back{background:linear-gradient(180deg,#6b4e12,#2a1c06);border-color:rgba(246,226,122,.7)}
-.tkh-ch.boss .bd{--c1:#f6e27a;--c2:#7a520c;width:36px}.tkh-ch.boss em{color:#f6e27a;font-weight:700;top:64px}
-@keyframes tkhTalk{to{box-shadow:0 0 26px var(--c1),0 0 50px var(--c1);transform:scale(1.08)}}@keyframes tkhBob{50%{transform:translateY(-3px)}}
-.tkh-cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;z-index:3}
-.tkh-stage.is3d>:not(.tkh-cv):not(.tkh-card){display:none}
+.tkh-ch .fc{position:relative;display:block;width:26px;height:26px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff6,transparent 45%),var(--sk);box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.tkh-ch .fc::before{content:"";position:absolute;inset:-2px -1px auto;height:11px;border-radius:13px 13px 4px 4px;background:var(--hr)}
+.tkh-ch .fc::after{content:"";position:absolute;top:11px;left:7px;width:3px;height:3px;border-radius:50%;background:#1a1a22;box-shadow:9px 0 0 #1a1a22}
+.tkh-ch .mo{position:absolute;left:50%;top:17px;width:9px;height:4px;margin-left:-4.5px;border-radius:0 0 6px 6px;background:#6a2a2a}
+.tkh-ch .bd{display:block;width:36px;height:18px;margin:1px auto 0;border-radius:14px 14px 6px 6px;background:radial-gradient(circle at 35% 25%,var(--c1),var(--c2));box-shadow:0 0 10px var(--c1)}
+.tkh-ch em{display:block;width:calc(100% + 10px);margin:0 -5px;font-style:normal;font-size:10.5px;line-height:1.25;color:#d6dfef;text-align:center;word-break:keep-all;overflow-wrap:normal;min-height:2.5em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tkh-ch:not(.on) .st{opacity:.5}.tkh-ch:not(.on) em{color:#7f8aa3}
+.tkh-ch:not(.on) .st::after{content:"+";position:absolute;inset:14px 0 auto;text-align:center;font:700 16px/1 system-ui;color:#8fa0bd}
+.tkh-ch.talk{background:rgba(111,227,255,.1);box-shadow:0 0 0 1px rgba(111,227,255,.5)}
+.tkh-ch.talk .bd{animation:tkhTalk .45s ease-in-out infinite alternate}.tkh-ch.talk .mo{animation:tkhMouth .18s ease-in-out infinite alternate}
+.tkh-ch .hn{position:absolute;top:-4px;right:-6px;font-size:15px;display:none;animation:tkhBob 1s ease-in-out infinite}.tkh-ch.hand .hn{display:block}
+.tkh-ch .qn{position:absolute;top:-4px;left:-6px;min-width:17px;height:17px;border-radius:9px;background:#f6e27a;color:#1a1200;font:800 10.5px/17px system-ui;text-align:center;display:none}.tkh-ch.qd .qn{display:block}
+.tkh-ch.boss{cursor:default}.tkh-ch.boss .st{width:60px;height:56px}.tkh-ch.boss .bk{background:linear-gradient(180deg,#6b4e12,#2a1c06);border-color:rgba(246,226,122,.7);left:4px;right:4px;height:40px}
+.tkh-ch.boss .pp{width:46px;margin-left:-23px}.tkh-ch.boss .bd{--c1:#f6e27a;--c2:#7a520c;width:42px}.tkh-ch.boss em{color:#f6e27a;font-weight:700;min-height:0}
+@keyframes tkhTalk{to{box-shadow:0 0 22px var(--c1),0 0 40px var(--c1);transform:scale(1.06)}}@keyframes tkhBob{50%{transform:translateY(-3px)}}@keyframes tkhMouth{to{height:7px;border-radius:0 0 8px 8px}}
+.tkh-act{display:flex;gap:8px;align-items:center;padding:8px 12px 2px;flex:0 0 auto;flex-wrap:wrap}
+.tkh-act button{display:inline-flex;align-items:center;gap:8px;border-radius:12px;padding:9px 14px;font-weight:700;font-size:13px;font-family:inherit;cursor:pointer;border:1px solid rgba(246,226,122,.55);background:linear-gradient(135deg,rgba(246,226,122,.18),rgba(246,226,122,.06));color:#f6e27a}
+.tkh-act button svg{width:18px;height:18px;flex:0 0 auto}
+.tkh-act button.stop{border-color:rgba(255,138,138,.6);background:rgba(255,138,138,.1);color:#ff9d9d}
+.tkh-act small{color:#9fb0c8;font-size:11px;line-height:1.5;flex:1;min-width:150px}
 .tkh-dock{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;border-top:1px solid rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.07);flex:0 0 auto}
-.tkh-dock button{flex:0 0 auto;display:flex;align-items:center;gap:6px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#cfd9ea;padding:5px 10px 5px 8px;font:600 11.5px inherit;cursor:pointer}
+.tkh-dock button{flex:0 0 auto;display:flex;align-items:center;gap:6px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#cfd9ea;padding:5px 10px 5px 8px;font-weight:600;font-size:11.5px;font-family:inherit;cursor:pointer}
 .tkh-dock button i{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--c1),var(--c2));box-shadow:0 0 8px var(--c1)}
 .tkh-dock button.on{border-color:rgba(246,226,122,.7);background:rgba(246,226,122,.1);color:#fff}
-.tkh-hands{display:flex;gap:6px;flex-wrap:wrap;padding:6px 12px 0;flex:0 0 auto}
-.tkh-hands button{border:1px solid rgba(246,226,122,.6);background:rgba(246,226,122,.1);color:#f6e27a;border-radius:999px;padding:5px 11px;font:700 12px inherit;cursor:pointer}
-.tkh-log{flex:1;overflow:auto;padding:10px 14px;display:flex;flex-direction:column;gap:8px;min-height:90px}
+.tkh-log{flex:1;overflow:auto;padding:10px 14px;display:flex;flex-direction:column;gap:8px;min-height:110px}
 .tkh-card{position:absolute;inset:auto 12px 12px;z-index:5;border-radius:16px;padding:12px 14px;background:rgba(6,10,22,.97);border:1px solid rgba(111,227,255,.35);box-shadow:0 20px 50px rgba(0,0,0,.6);font-size:12.5px;line-height:1.7;max-height:78%;overflow:auto}
-.tkh-card b{font-size:14px}.tkh-card pre{white-space:pre-wrap;margin:6px 0;font:12px inherit;color:#cdd8ea}.tkh-card .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tkh-card b{font-size:14px}.tkh-card pre{white-space:pre-wrap;margin:6px 0;font-size:12px;font-family:inherit;color:#cdd8ea}.tkh-card .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .tkh-idx{position:absolute;inset:0;z-index:6;background:#05070f;overflow:auto;padding:14px}
 .tkh-idx h3{margin:0 0 10px;font-size:15px}.tkh-it{border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:rgba(255,255,255,.03);cursor:pointer}
-.tkh-it b{display:block;font-size:13.5px}.tkh-it small{color:#9fb0c8;font-size:11px}.tkh-it p{margin:6px 0 0;font-size:12px;color:#d6e0f0;white-space:pre-wrap;line-height:1.7}`;
+.tkh-it b{display:block;font-size:13.5px}.tkh-it small{color:#9fb0c8;font-size:11px}.tkh-it p{margin:6px 0 0;font-size:12px;color:#d6e0f0;white-space:pre-wrap;line-height:1.7}
+@media (min-width:640px){.tkh-row{column-gap:22px}.tkh-ch .st{transform:scale(1.15)}.tkh-ch em{font-size:12px}}`;
+  const PLAY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M4 12h7M4 18h10"/><path d="M16 9l5 3-5 3z" fill="currentColor"/></svg>';
+  const STOP='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
 
-  /* ---------- the 3D hall (three.js): 360° orbit, faces, live wall screen with the whole conversation ---------- */
-  let H3=null;
-  async function init3d(stage){if(H3!==null)return;H3=false;let T;try{T=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js');}catch(_){return;}
-    const ren=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});ren.outputColorSpace=T.SRGBColorSpace;ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.25;
-    const cv=ren.domElement;cv.className='tkh-cv';stage.appendChild(cv);stage.classList.add('is3d');
-    const scene=new T.Scene();scene.background=new T.Color(0x070a16);scene.fog=new T.Fog(0x070a16,22,46);
-    const cam=new T.PerspectiveCamera(48,1,.1,120);
-    scene.add(new T.HemisphereLight(0xcfe3ff,0x1a1022,1.1));const key=new T.DirectionalLight(0xffffff,1.3);key.position.set(4,9,6);scene.add(key);
-    const rim=new T.PointLight(0x6fe3ff,18,30,1.6);rim.position.set(0,6,-6);scene.add(rim);const warm=new T.PointLight(0xf6c86a,10,24,1.6);warm.position.set(0,5,7);scene.add(warm);
-    const std=(c,m,r,e,ei)=>new T.MeshStandardMaterial({color:c,metalness:m||0,roughness:r==null?.6:r,emissive:e||0,emissiveIntensity:ei||0});
-    const add=(g,m,x,y,z,p)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);(p||scene).add(o);return o;};
-    /* room: round hall, glowing ring lights, floor */
-    add(new T.CircleGeometry(24,64),std(0x0c1222,.6,.35)).rotation.x=-Math.PI/2;
-    const wall=add(new T.CylinderGeometry(16,16,9,64,1,true),new T.MeshStandardMaterial({color:0x0b1326,side:T.BackSide,metalness:.3,roughness:.7}),0,4.5,0);
-    for(let i=0;i<3;i++){const r=add(new T.TorusGeometry(15.8,.04,8,128),new T.MeshBasicMaterial({color:i%2?0x8b5cf6:0x00f0ff}),0,1.4+i*2.6,0);r.rotation.x=Math.PI/2;}
-    for(let i=0;i<16;i++){const a=i/16*Math.PI*2,p=add(new T.BoxGeometry(.12,7,.12),new T.MeshBasicMaterial({color:0x1d3b6b}),Math.cos(a)*15.7,3.5,Math.sin(a)*15.7);}
-    const ceil=add(new T.TorusGeometry(5,.08,10,96),new T.MeshBasicMaterial({color:0xfff1c0}),0,7.6,0);ceil.rotation.x=Math.PI/2;
-    /* the long table with a glass top and gold edge */
-    add(new T.BoxGeometry(3.2,.18,11),std(0x3b2a1c,.3,.35),0,.92,0);add(new T.BoxGeometry(2.4,.02,10),new T.MeshStandardMaterial({color:0x9fdcff,transparent:true,opacity:.18,metalness:.9,roughness:.05,emissive:0x0d3b5c,emissiveIntensity:.6}),0,1.02,0);
-    add(new T.BoxGeometry(3.26,.04,11.06),std(0xf6e27a,.9,.25,0x6b5310,.5),0,.84,0);add(new T.BoxGeometry(.5,.8,9),std(0x1a1410,.3,.6),0,.42,0);
-    /* the big wall screen at the far end */
-    const SC=document.createElement('canvas');SC.width=1600;SC.height=900;const sx=SC.getContext('2d'),stex=new T.CanvasTexture(SC);stex.colorSpace=T.SRGBColorSpace;stex.anisotropy=4;
-    add(new T.BoxGeometry(12.4,7,.2),std(0x0a0f1c,.8,.3),0,4.4,-15.3);add(new T.PlaneGeometry(12,6.75),new T.MeshBasicMaterial({map:stex,toneMapped:false}),0,4.4,-15.18);
-    add(new T.BoxGeometry(12.5,.06,.06),new T.MeshBasicMaterial({color:0x00f0ff}),0,7.95,-15.2);add(new T.BoxGeometry(12.5,.06,.06),new T.MeshBasicMaterial({color:0x00f0ff}),0,.85,-15.2);
-    function wrap(t,max){const out=[];String(t).split('\n').forEach(par=>{let ln='';par.split(/\s+/).forEach(w=>{const tr=ln?ln+' '+w:w;if(sx.measureText(tr).width>max&&ln){out.push(ln);ln=w;}else ln=tr;});out.push(ln);});return out;}
-    function screen(){const g=sx,W=SC.width,Hh=SC.height;g.fillStyle='#050b18';g.fillRect(0,0,W,Hh);const gr=g.createLinearGradient(0,0,0,Hh);gr.addColorStop(0,'rgba(0,240,255,.08)');gr.addColorStop(1,'rgba(139,92,246,.06)');g.fillStyle=gr;g.fillRect(0,0,W,Hh);
-      g.direction='rtl';g.textAlign='start';g.fillStyle='#6fe3ff';g.font='700 30px ui-monospace,monospace';g.direction='ltr';g.textAlign='left';g.fillText('TIKO · BOARD ROOM',40,58);g.direction='rtl';g.textAlign='start';
-      g.fillStyle='#f6e27a';g.font='800 44px "IBM Plex Sans Arabic",system-ui,sans-serif';g.fillText(M&&M.title?M.title:'قاعة الاجتماعات',W-40,62);g.fillStyle='rgba(255,255,255,.15)';g.fillRect(40,84,W-80,2);
-      const rows=[];(M?M.log:[]).forEach(x=>{if(!x.who){rows.push({c:'#8fa0bd',t:x.t,s:28});return;}g.font='800 36px "IBM Plex Sans Arabic",system-ui,sans-serif';rows.push({c:x.who==='الرئيس شيبان'?'#f6e27a':'#6fe3ff',t:x.who+':',s:36,b:1});
-        g.font='500 36px "IBM Plex Sans Arabic",system-ui,sans-serif';wrap(x.t,W-120).forEach(l=>rows.push({c:'#e8eef9',t:l,s:36}));rows.push({gap:1});});
-      const LH=46,fit=Math.floor((Hh-120)/LH),vis=rows.slice(-fit);let y=130;vis.forEach(r=>{if(r.gap){y+=10;return;}g.fillStyle=r.c;g.font=(r.b?'800 ':'500 ')+r.s+'px "IBM Plex Sans Arabic",system-ui,sans-serif';g.fillText(r.t,W-60,y);y+=LH;});
-      if(!rows.length){g.fillStyle='#8fa0bd';g.font='500 34px "IBM Plex Sans Arabic",system-ui,sans-serif';g.fillText('بانتظار جدول أعمال الرئيس… اضغط كرسيًا لاستدعاء صاحبه',W-60,180);}
-      stex.needsUpdate=true;kick();}
-    /* faces */
-    const SK=['#f2d3b0','#e6b98f','#c99067','#f5dcc0','#d9a77a'],HAIR=['#2b1d14','#3a2a1e','#111','#5a3a22','#c9c9c9'];
-    function faceTex(seed,open){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
-      g.fillStyle='#fff';[[86,110],[170,110]].forEach(([x,y])=>{g.beginPath();g.ellipse(x,y,22,16,0,0,7);g.fill();});
-      g.fillStyle='#1b2233';[[90,112],[166,112]].forEach(([x,y])=>{g.beginPath();g.arc(x,y,10,0,7);g.fill();});g.fillStyle='#fff';[[94,108],[170,108]].forEach(([x,y])=>{g.beginPath();g.arc(x,y,3,0,7);g.fill();});
-      g.strokeStyle=HAIR[seed%5];g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(64,82);g.quadraticCurveTo(86,70,108,80);g.moveTo(148,80);g.quadraticCurveTo(170,70,192,82);g.stroke();
-      g.strokeStyle='rgba(120,70,50,.55)';g.lineWidth=4;g.beginPath();g.moveTo(128,120);g.lineTo(120,150);g.lineTo(132,152);g.stroke();
-      g.fillStyle='#8a3b3b';if(open){g.beginPath();g.ellipse(128,182,24,15,0,0,7);g.fill();g.fillStyle='#fff';g.fillRect(110,170,36,5);}else{g.strokeStyle='#8a3b3b';g.lineWidth=6;g.beginPath();g.arc(128,160,28,.25*Math.PI,.75*Math.PI);g.stroke();}
-      if(seed%3===0){g.strokeStyle=HAIR[seed%5];g.lineWidth=14;g.beginPath();g.arc(128,150,58,.15*Math.PI,.85*Math.PI);g.stroke();}
-      const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;}
-    function label(text,col){const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');g.fillStyle='rgba(5,10,22,.82)';g.beginPath();g.roundRect(8,12,496,72,36);g.fill();g.strokeStyle=col;g.lineWidth=3;g.stroke();
-      g.direction='rtl';g.textAlign='center';g.fillStyle='#fff';g.font='800 40px "IBM Plex Sans Arabic",system-ui,sans-serif';g.fillText(text,256,62);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;
-      const s=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthTest:false}));s.scale.set(2.6,.49,1);return s;}
-    const handTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.font='96px serif';g.textAlign='center';g.fillText('✋',64,100);return new T.CanvasTexture(c);})();
-    const SEATS={},pick=[];
-    function person(id,name,c1,seed,boss){const g=new T.Group();const body=new T.MeshStandardMaterial({color:c1,metalness:.2,roughness:.45,emissive:c1,emissiveIntensity:.15});
-      add(new T.CylinderGeometry(.3,.38,.8,20),body,0,1.02,0,g);add(new T.SphereGeometry(.38,20,12,0,Math.PI*2,0,Math.PI/2),body,0,1.36,0,g).scale.set(1,.45,.8);
-      const skin=std(new T.Color(SK[seed%5]).getHex(),0,.7);const head=add(new T.SphereGeometry(.27,24,18),skin,0,1.72,0,g);
-      add(new T.SphereGeometry(.285,24,12,0,Math.PI*2,0,Math.PI*.45),std(new T.Color(HAIR[seed%5]).getHex(),0,.8),0,1.75,-.02,g);
-      const f0=faceTex(seed,false),f1=faceTex(seed,true);const face=add(new T.PlaneGeometry(.42,.42),new T.MeshBasicMaterial({map:f0,transparent:true}),0,1.7,.255,g);
-      if(boss){add(new T.ConeGeometry(.16,.18,5),std(0xf6e27a,.9,.2,0x7a5a10,.6),0,2.06,0,g);}
-      const lb=label(name,c1);lb.position.set(0,2.35,0);g.add(lb);const hs=new T.Sprite(new T.SpriteMaterial({map:handTex,transparent:true,depthTest:false}));hs.scale.set(.5,.5,1);hs.position.set(.45,2.2,0);hs.visible=false;g.add(hs);
-      g.userData={id,face,f0,f1,hs,head};g.traverse(o=>{if(o.isMesh){o.userData.id=id;pick.push(o);}});return g;}
-    function chair(x,z,ry,boss){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);const m=boss?std(0x6b4e12,.6,.3,0x3a2a06,.4):std(0x1f2740,.4,.4);
-      add(new T.BoxGeometry(.85,.12,.8),m,0,.62,0,g);add(new T.BoxGeometry(.85,1.1,.12),m,0,1.15,-.42,g);add(new T.CylinderGeometry(.05,.05,.6,8),std(0x9aa7b8,.9,.2),0,.3,0,g);return g;}
-    const S=staff(),per=Math.ceil(S.length/2),zs=k=>-3.9+k*(7.8/(per-1||1));
-    S.forEach((a,i)=>{const side=i<per?-1:1,k=i<per?i:i-per,x=side*2.15,z=zs(k),ry=side<0?Math.PI/2:-Math.PI/2;const ch=chair(x,z,ry,false);ch.traverse(o=>{if(o.isMesh){o.userData.id=a.id;pick.push(o);}});
-      const[c1]=hue(a.id);const p=person(a.id,a.name,new T.Color(c1).getHex(),i*7+3,false);p.position.set(0,0,-.05);p.visible=false;ch.add(p);SEATS[a.id]={ch,p};});
-    const bc=chair(0,6.6,Math.PI,true),boss=person('boss','الرئيس شيبان',0xf6c84a,2,true);boss.position.set(0,0,-.05);bc.add(boss);
-    /* camera orbit: drag to turn 360°, pinch or wheel to zoom; idle slow drift */
-    let yaw=0.3,pitch=.38,dist=11.5,last=performance.now(),idleAt=0,talking=null,dirty=true,run=false,vis=true;
-    const place=()=>{cam.position.set(Math.sin(yaw)*Math.cos(pitch)*dist,1.2+Math.sin(pitch)*dist,Math.cos(yaw)*Math.cos(pitch)*dist);cam.lookAt(0,1.8,-2.5);};
-    function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;ren.setPixelRatio(Math.min(devicePixelRatio||1,2,Math.sqrt(2.4e6/(w*h))));ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();dirty=true;kick();}
-    new ResizeObserver(size).observe(stage);
-    function frame(now){run=false;const hall=document.getElementById('tkHall');if(!hall||hall.hidden)return;const dt=Math.min(.05,(now-last)/1000);last=now;
-      if(now-idleAt>6000){yaw+=dt*.06;dirty=true;}
-      Object.values(SEATS).forEach(({p})=>{const u=p.userData;if(!p.visible)return;if(u.hs.visible){u.hs.position.y=2.2+Math.sin(now/220)*.05;dirty=true;}});
-      if(talking&&SEATS[talking]){const u=SEATS[talking].p.userData,o=Math.sin(now/90)>0;u.face.material.map=o?u.f1:u.f0;u.head.position.y=1.72+Math.abs(Math.sin(now/180))*.03;dirty=true;}
-      if(dirty){place();ren.render(scene,cam);dirty=false;}kick();}
-    function kick(){if(!run){run=true;requestAnimationFrame(frame);}}
-    let pts=new Map(),pd=null,pinch=null,lpT=0,lpDone=false;
-    const ray=new T.Raycaster(),v2=new T.Vector2();
-    function hit(e){const r=cv.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(v2,cam);const h=ray.intersectObjects(pick,false)[0];return h&&h.object.userData.id;}
-    cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});idleAt=performance.now();if(pts.size===2){const[a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:dist};pd=null;clearTimeout(lpT);return;}
-      pd={x:e.clientX,y:e.clientY,yaw,pitch,mv:false};lpDone=false;const id=hit(e);clearTimeout(lpT);if(id&&id!=='boss'&&M.seated.includes(id))lpT=setTimeout(()=>{lpDone=true;card(id);},550);});
-    cv.addEventListener('pointermove',e=>{if(pts.has(e.pointerId))pts.set(e.pointerId,{x:e.clientX,y:e.clientY});idleAt=performance.now();
-      if(pinch&&pts.size===2){const[a,b]=[...pts.values()];dist=Math.max(5,Math.min(13.5,pinch.z*pinch.d/Math.hypot(a.x-b.x,a.y-b.y)));dirty=true;kick();return;}
-      if(pd){const dx=e.clientX-pd.x,dy=e.clientY-pd.y;if(Math.abs(dx)+Math.abs(dy)>6){pd.mv=true;clearTimeout(lpT);}if(pd.mv){yaw=pd.yaw-dx*.008;pitch=Math.max(.08,Math.min(1.25,pd.pitch+dy*.005));dirty=true;kick();}}});
-    const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;};
-    cv.addEventListener('pointerup',e=>{up(e);clearTimeout(lpT);const d=pd;pd=null;if(!d||d.mv||lpDone)return;const id=hit(e);if(!id||id==='boss')return;M.seated.includes(id)?speak(id):invite(id);});
-    cv.addEventListener('pointercancel',e=>{up(e);pd=null;clearTimeout(lpT);});
-    cv.addEventListener('wheel',e=>{e.preventDefault();dist=Math.max(5,Math.min(13.5,dist*(e.deltaY>0?1.08:.92)));dirty=true;kick();},{passive:false});
-    H3={sync(){S.forEach(a=>{const s=SEATS[a.id],on=M.seated.includes(a.id);s.p.visible=on;s.p.userData.hs.visible=on&&hands.has(a.id);
-        s.ch.traverse(o=>{if(o.isMesh&&!s.p.children.includes(o)&&o.parent===s.ch)o.material.emissiveIntensity=on?.25:0;});});dirty=true;kick();},
-      talk(id,on){if(!on&&talking&&SEATS[talking]){const u=SEATS[talking].p.userData;u.face.material.map=u.f0;u.head.position.y=1.72;}talking=on?id:null;dirty=true;kick();},
-      screen,wake(){size();screen();kick();}};
-    size();screen();H3.sync();}
+  function seatHTML(id,name){const[c1,c2]=hue(id),sk=SKIN[(id.charCodeAt(0)+id.length)%SKIN.length],hr=id==='prof'?'#e9edf3':id==='stu'?'#3a2618':'#1d1712';
+    return `<span class="st" style="--c1:${c1};--c2:${c2};--sk:${sk};--hr:${hr}"><span class="bk"></span><span class="pp"><span class="fc"><span class="mo"></span></span><span class="bd"></span></span><span class="hn">✋</span><span class="qn"></span></span><em>${esc(name)}</em>`;}
+
   function build(){if(document.getElementById('tkHall'))return;C().style();const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
     const d=document.createElement('div');d.id='tkHall';d.className='tkh';d.hidden=true;d.setAttribute('role','dialog');d.setAttribute('aria-label','قاعة الاجتماعات');
     d.innerHTML=`<div class="tkh-top"><span class="tkc-orb gold"></span><div><b>قاعة الاجتماعات</b><small id="tkhCount"></small></div>
-      <div class="tkc-tools"><button type="button" class="tkc-ib" id="tkhAll" aria-label="اسمح للجميع بالترتيب" hidden>✋</button><button type="button" class="tkc-ib" id="tkhIdxB" aria-label="فهرس الاجتماعات">📁</button><button type="button" class="tkc-ib" id="tkhSpk" aria-label="الصوت">🔊</button><button type="button" class="tkc-ib" id="tkhX" aria-label="إغلاق القاعة">×</button></div></div>
+      <div class="tkc-tools"><button type="button" class="tkc-ib" id="tkhIdxB" aria-label="فهرس الاجتماعات">📁</button><button type="button" class="tkc-ib" id="tkhSpk" aria-label="الصوت">🔊</button><button type="button" class="tkc-ib" id="tkhX" aria-label="إغلاق القاعة">×</button></div></div>
       <div class="tkh-title"><input id="tkhTitle" placeholder="عنوان الاجتماع" aria-label="عنوان الاجتماع"><button type="button" class="end" id="tkhEnd">إنهاء وحفظ</button><button type="button" id="tkhNew">جديد</button></div>
-      <div class="tkh-stage" id="tkhStage"><div class="tkh-floor"></div><div class="tkh-wall"><div><i>TIKO · BOARD ROOM</i><p id="tkhTopic">بانتظار جدول أعمال الرئيس</p></div></div><div class="tkh-table" id="tkhTable"></div></div>
-      <div class="tkh-dock" id="tkhDock" aria-label="استدعاء البوتات"></div>
+      <div class="tkh-stage" id="tkhStage"><div class="tkh-room">
+        <div class="tkh-wall"><i>TIKO · BOARD ROOM<em id="tkhNow"></em></i><p id="tkhTopic">بانتظار جدول أعمال الرئيس</p></div>
+        <div class="tkh-row top" id="tkhTopRow"></div>
+        <div class="tkh-mid"><div class="tkh-ch boss on">${seatHTML('boss','الرئيس شيبان')}</div><div class="tkh-table"></div></div>
+        <div class="tkh-row bot" id="tkhBotRow"></div></div></div>
+      <div class="tkh-act"><button type="button" id="tkhOrder">${PLAY}<span>الإجابة بالترتيب</span></button><small id="tkhHint"></small></div>
       <div class="tkh-log" id="tkhLog"></div>
-      <form class="tkc-f" id="tkhForm"><button type="button" class="tkc-ib" id="tkhMic" aria-label="تحدث">🎙</button><textarea id="tkhIn" placeholder="وجّه سؤالًا أو أمرًا للحاضرين…" aria-label="سؤالك"></textarea><button type="submit">طرح</button></form>`;
+      <form class="tkc-f" id="tkhForm"><button type="button" class="tkc-ib" id="tkhMic" aria-label="تحدث">🎙</button><textarea id="tkhIn" placeholder="وجّه سؤالًا أو أمرًا… واذكر اسم البوت ليجيب فورًا" aria-label="سؤالك"></textarea><button type="submit">طرح</button></form>`;
     document.body.appendChild(d);const $=s=>d.querySelector(s);
     $('#tkhX').onclick=()=>{d.hidden=true;save();try{speechSynthesis.cancel();}catch(_){}document.documentElement.classList.remove('tk-lock');};
     const V=C().VOICE,spk=$('#tkhSpk');spk.classList.toggle('on',V.on);spk.onclick=()=>{V.on=!V.on;LS.s('tk-voice',V.on?'1':null);spk.classList.toggle('on',V.on);if(!V.on)try{speechSynthesis.cancel();}catch(_){}};
@@ -5089,54 +5045,65 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
     $('#tkhForm').onsubmit=e=>{e.preventDefault();ask();};$('#tkhIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask();}});
     $('#tkhTitle').addEventListener('input',e=>{M.title=e.target.value.trim();save();});
     $('#tkhEnd').onclick=end;$('#tkhNew').onclick=()=>{if(M&&M.log.length&&!M.result)IDX.put(Object.assign({},M,{result:M.result||'(لم يُختم)'}));start(fresh());};
-    $('#tkhIdxB').onclick=index;
+    $('#tkhIdxB').onclick=index;$('#tkhOrder').onclick=order;
     let lp=0,lpd=false;const stg=$('#tkhStage');
     stg.addEventListener('pointerdown',e=>{const s=e.target.closest('.tkh-ch');lpd=false;clearTimeout(lp);if(s&&s.dataset.id&&M.seated.includes(s.dataset.id))lp=setTimeout(()=>{lpd=true;card(s.dataset.id);},550);});
     ['pointerup','pointercancel','pointerleave'].forEach(ev=>stg.addEventListener(ev,()=>clearTimeout(lp)));
-    stg.addEventListener('click',e=>{if(lpd){lpd=false;return;}const c=$('#tkhStage .tkh-card');if(c&&!e.target.closest('.tkh-card'))c.remove();const s=e.target.closest('.tkh-ch');if(!s||!s.dataset.id)return;M.seated.includes(s.dataset.id)?speak(s.dataset.id):invite(s.dataset.id);});
-    $('#tkhAll').onclick=async()=>{for(const id of [...hands])await speak(id);};
-    addEventListener('resize',()=>{if(!d.hidden)layout();});init3d($('#tkhStage'));}
+    stg.addEventListener('contextmenu',e=>{if(e.target.closest('.tkh-ch'))e.preventDefault();});
+    stg.addEventListener('click',e=>{if(lpd){lpd=false;return;}const c=$('#tkhStage .tkh-card');if(c&&!e.target.closest('.tkh-card'))c.remove();const s=e.target.closest('.tkh-ch');if(!s||!s.dataset.id)return;
+      const id=s.dataset.id;if(!M.seated.includes(id)){invite(id);return;}enqueue([id]);});}
   const $h=s=>document.querySelector('#tkHall '+s);
   const log=()=>$h('#tkhLog');
   const note=t=>{const p=document.createElement('div');p.className='tkc-s';p.textContent=t;log().appendChild(p);log().scrollTop=log().scrollHeight;};
-  const line=(who,t,cls)=>{C().bubble(log(),cls||'tkc-b',t,who);M.log.push({who,t});save();if(H3)H3.screen();};
+  const line=(who,t,cls)=>{C().bubble(log(),cls||'tkc-b',t,who);M.log.push({who,t});save();wall(who,t);};
+  function wall(who,t){const P=$h('#tkhTopic');if(!P)return;if(!who&&!t){P.textContent='بانتظار جدول أعمال الرئيس';return;}P.innerHTML='<b>'+esc(who)+':</b> '+esc(String(t).slice(0,240));}
 
-  /* the table and one chair per bot; the president at the near end */
-  function layout(){if(H3)H3.sync();const st=$h('#tkhStage'),W=st.clientWidth,H=st.clientHeight,cx=W/2,y0=H*.3,y1=H*.83,wt=Math.min(W*.26,170),wb=Math.min(W*.5,320);
-    const T=$h('#tkhTable');T.style.left=(cx-wb/2)+'px';T.style.top=y0+'px';T.style.width=wb+'px';T.style.height=(y1-y0)+'px';T.style.clipPath=`polygon(${(wb-wt)/2}px 0,${(wb+wt)/2}px 0,100% 100%,0 100%)`;
-    const S=staff(),per=Math.ceil(S.length/2);
-    S.forEach((a,i)=>{let el=st.querySelector('.tkh-ch[data-id="'+a.id+'"]');if(!el){const[c1,c2]=hue(a.id);el=document.createElement('div');el.className='tkh-ch';el.dataset.id=a.id;el.style.setProperty('--c1',c1);el.style.setProperty('--c2',c2);
-        el.innerHTML='<span class="back"></span><span class="seat"></span><span class="pp"><span class="hd"></span><span class="bd"></span></span><em>'+esc(a.name)+'</em>';el.setAttribute('aria-label',a.name);st.appendChild(el);}
-      const side=i<per?-1:1,k=i<per?i:i-per,t=(k+.6)/(per+.2),y=y0+(y1-y0)*t,hw=(wt+(wb-wt)*t)/2,sc=.62+.36*t;
-      el.style.left=(cx+side*(hw+20*sc))+'px';el.style.top=y+'px';el.style.transform='scale('+sc.toFixed(2)+')';el.style.zIndex=Math.round(t*10);
-      el.classList.toggle('on',M.seated.includes(a.id));el.classList.toggle('hand',hands.has(a.id));});
-    let b=st.querySelector('.tkh-ch.boss');if(!b){b=document.createElement('div');b.className='tkh-ch boss on';b.innerHTML='<span class="back"></span><span class="seat"></span><span class="pp"><span class="hd"></span><span class="bd"></span></span><em>الرئيس شيبان</em>';st.appendChild(b);}
-    b.style.left=cx+'px';b.style.top=(y1+22)+'px';b.style.zIndex=20;
-    $h('#tkhCount').textContent=(M.seated.length?'الحاضرون '+M.seated.length+' من '+S.length:'المقاعد '+S.length+' · استدعِ من تريد')+' · يرأس الجلسة الرئيس شيبان';}
-  function dock(){const D=$h('#tkhDock');D.innerHTML='';staff().forEach(a=>{const[c1,c2]=hue(a.id),b=document.createElement('button');b.type='button';b.className=M.seated.includes(a.id)?'on':'';
+  /* six chairs on each side of the table, fixed places in a fixed order */
+  function layout(){const S=staff(),half=Math.ceil(S.length/2),top=$h('#tkhTopRow'),bot=$h('#tkhBotRow');
+    S.forEach((a,i)=>{let el=$h('.tkh-ch[data-id="'+a.id+'"]');if(!el){el=document.createElement('div');el.className='tkh-ch';el.dataset.id=a.id;el.setAttribute('role','button');el.setAttribute('aria-label',a.name);el.innerHTML=seatHTML(a.id,SHORT[a.id]||a.name);(i<half?top:bot).appendChild(el);}
+      el.classList.toggle('on',M.seated.includes(a.id));el.classList.toggle('hand',hands.has(a.id)&&!Q.includes(a.id));
+      const qi=Q.indexOf(a.id);el.classList.toggle('qd',qi>=0);el.querySelector('.qn').textContent=qi>=0?String(qi+1):'';});
+    $h('#tkhCount').textContent=(M.seated.length?'الحاضرون '+M.seated.length+' من '+S.length:'المقاعد '+S.length+' · استدعِ من تريد')+' · يرأس الجلسة الرئيس شيبان';
+    const ob=$h('#tkhOrder');ob.classList.toggle('stop',running);ob.innerHTML=running?STOP+'<span>إيقاف الدور</span>':PLAY+'<span>الإجابة بالترتيب</span>';ob.disabled=!M.seated.length;ob.style.opacity=M.seated.length?1:.45;
+    $h('#tkhHint').textContent=!M.seated.length?'اضغط على الكرسي الفارغ لاستدعاء صاحبه.':running?'يجيب الحاضرون واحدًا بعد الآخر حسب الأرقام على الكراسي.':
+      'اضغط كرسيًا ليجيب صاحبه، أو «الإجابة بالترتيب» ليجيب الجميع. من تذكر اسمه في رسالتك يجيب فورًا.';}
+  function dock(){const D=$h('#tkhDock');if(!D)return;D.innerHTML='';staff().forEach(a=>{const[c1,c2]=hue(a.id),b=document.createElement('button');b.type='button';b.className=M.seated.includes(a.id)?'on':'';
       b.style.setProperty('--c1',c1);b.style.setProperty('--c2',c2);b.innerHTML='<i></i>'+esc(a.name);b.onclick=()=>M.seated.includes(a.id)?card(a.id):invite(a.id);D.appendChild(b);});}
-  function hands_(){const b=$h('#tkhAll');if(b)b.hidden=hands.size<2;}
-  function invite(id){if(M.seated.includes(id))return;M.seated.push(id);dock();layout();const a=C().agent(id),g='حاضر يا الرئيس شيبان، '+a.name+' في مقعده وجاهز.';line(a.name,g);C().VOICE.say(g,pitch(id));}
-  function leave(id){M.seated=M.seated.filter(x=>x!==id);hands.delete(id);note('غادر '+C().agent(id).name+' مقعده.');M.log.push({who:'',t:'(غادر '+C().agent(id).name+')'});save();dock();layout();hands_();}
+  function invite(id,quiet){if(M.seated.includes(id))return;M.seated.push(id);dock();layout();if(quiet)return;const a=C().agent(id),g='حاضر يا الرئيس شيبان، '+a.name+' في مقعده وجاهز.';line(a.name,g);C().VOICE.say(g,pitch(id));}
+  function leave(id){M.seated=M.seated.filter(x=>x!==id);hands.delete(id);Q=Q.filter(x=>x!==id);note('غادر '+C().agent(id).name+' مقعده.');M.log.push({who:'',t:'(غادر '+C().agent(id).name+')'});save();dock();layout();}
   function card(id){const st=$h('#tkhStage');st.querySelectorAll('.tkh-card').forEach(c=>c.remove());const a=C().agent(id),s=C().status(id);
     const c=document.createElement('div');c.className='tkh-card';c.innerHTML=`<b>${esc(a.name)}</b><pre>${esc(s||'لا توجد إحصائيات محمّلة بعد. افتح مكاتب رادار النظام أولًا ليقرأ البرج حالة البوتات.')}</pre>
       <div class="row"><button type="button" class="tkc-run" data-k="ask">امنحه الكلمة</button><button type="button" class="tkc-run" data-k="dm">محادثة منفردة</button><button type="button" class="tkc-run" data-k="out">مغادرة المقعد</button></div>`;
-    c.addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;e.stopPropagation();c.remove();if(k==='out')leave(id);else if(k==='dm')C().open(id);else speak(id);});st.appendChild(c);}
-  function ask(){const I=$h('#tkhIn'),q=I.value.trim();if(!q)return;if(!M.seated.length){note('استدعِ بوتًا واحدًا على الأقل من الشريط أو بالضغط على كرسيه.');return;}
-    I.value='';if(!M.title){M.title=q.slice(0,60);$h('#tkhTitle').value=M.title;}line('الرئيس شيبان',q,'tkc-u');$h('#tkhTopic').textContent=q;
-    M.seated.forEach(id=>hands.add(id));layout();hands_();note('رفع الحاضرون أيديهم ✋ — اضغط على كرسي من تريد ليجيب.');}
+    c.addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;e.stopPropagation();c.remove();if(k==='out')leave(id);else if(k==='dm')C().open(id);else enqueue([id]);});st.appendChild(c);}
+
+  /* the speaking queue: chairs tapped, names called, or everyone in order */
+  function enqueue(ids,front){ids=ids.filter(id=>M.seated.includes(id)&&!Q.includes(id));if(!ids.length)return;Q=front?ids.concat(Q):Q.concat(ids);layout();pump();}
+  async function pump(){if(running)return;running=true;layout();try{while(Q.length&&running){const id=Q.shift();layout();await speak(id);}}finally{running=false;Q=[];layout();}}
+  function order(){if(running){running=false;Q=[];layout();note('أُوقف الدور.');return;}if(!M.seated.length)return;
+    const seat=staff().map(a=>a.id).filter(id=>M.seated.includes(id)),pick=seat.filter(id=>hands.has(id));hops=0;enqueue(pick.length?pick:seat);}
+  function ask(){const I=$h('#tkhIn'),q=I.value.trim();if(!q)return;
+    const call=named(q);call.forEach(id=>invite(id,true));
+    if(!M.seated.length){note('استدعِ بوتًا واحدًا على الأقل بالضغط على كرسيه، أو اذكر اسمه في رسالتك.');return;}
+    I.value='';if(!M.title){M.title=q.slice(0,60);$h('#tkhTitle').value=M.title;}line('الرئيس شيبان',q,'tkc-u');
+    hops=0;M.seated.forEach(id=>hands.add(id));
+    if(call.length){note('الكلمة لـ '+call.map(id=>C().agent(id).name).join(' ثم ')+' لأنك ذكرت '+(call.length>1?'أسماءهم':'اسمه')+'.');enqueue(call,true);}
+    else{layout();note('رفع الحاضرون أيديهم ✋ — اضغط كرسي من تريد، أو «الإجابة بالترتيب».');}}
   function transcript(n){return M.log.slice(-(n||16)).map(x=>(x.who?x.who+': ':'')+x.t).join('\n');}
-  async function speak(id){if(busy)return;busy=true;hands.delete(id);hands_();const el=$h('.tkh-ch[data-id="'+id+'"]');el&&el.classList.add('talk');if(H3)H3.talk(id,true);layout();
-    const a=C().agent(id),others=M.seated.filter(x=>x!==id).map(x=>C().agent(x).name).join('، ')||'لا أحد';
-    const ctx='أنت الآن في قاعة الاجتماعات يرأسها الرئيس شيبان. عنوان الاجتماع: '+(M.title||'—')+'. الحاضرون معك: '+others+'. تكلّم فقط حين يمنحك الرئيس الكلمة، وقد منحك إياها الآن. أجب بإيجاز (حتى 6 أسطر) بما يخص دورك وبالأرقام المتوفرة، ويمكنك البناء على كلام الحاضرين أو الاعتراض عليه بأدلة. لا تحيِّ الرئيس مرة أخرى إن كنت حيّيته في المحضر.';
-    const p=document.createElement('div');p.className='tkc-cy';log().appendChild(p);log().scrollTop=log().scrollHeight;const stop=C().cipher(p);
+  async function speak(id){if(busy)return;busy=true;hands.delete(id);const el=$h('.tkh-ch[data-id="'+id+'"]');el&&el.classList.add('talk');layout();
+    const a=C().agent(id),others=M.seated.filter(x=>x!==id).map(x=>C().agent(x).name).join('، ')||'لا أحد';const nw=$h('#tkhNow');if(nw)nw.textContent='يتحدث: '+a.name;
+    const ctx='أنت الآن في قاعة الاجتماعات يرأسها الرئيس شيبان. عنوان الاجتماع: '+(M.title||'—')+'. الحاضرون معك: '+others+'. الكلمة لك الآن. أجب بإيجاز (حتى 6 أسطر) بما يخص دورك وبالأرقام المتوفرة، ويمكنك البناء على كلام الحاضرين أو الاعتراض عليه بأدلة. إذا كانت المعلومة أو المشكلة عند بوت آخر فاذكر اسمه الكامل ليُمنح الكلمة بعدك، ولا تذكر أسماء البوتات الأخرى لغير ذلك. لا تحيِّ الرئيس مرة أخرى إن كنت حيّيته في المحضر.';
+    const p=document.createElement('div');p.className='tkc-cy';log().appendChild(p);log().scrollTop=log().scrollHeight;const stop=C().cipher(p);let said='';
     try{await C().market();const r=await C().gen(C().persona(id,ctx),[{role:'user',parts:[{text:'محضر الاجتماع حتى الآن:\n'+transcript()+'\n\nالكلمة لك الآن يا '+a.name+'.'}]}],{max:1500});stop();p.remove();
       if(r.need)note('المحادثة تحتاج مفتاح Gemini. افتح «حاور» في أي مكتب واحفظه مرة واحدة.');
       else if(r.err)note(r.err);
-      else{const t=(r.text||'').replace(/^\s*CMD:.*$/m,'').trim()||'—';line(a.name,t+(r.cut?' …':''));C().VOICE.say(t,pitch(id));
+      else{said=(r.text||'').replace(/^\s*CMD:.*$/m,'').trim()||'—';line(a.name,said+(r.cut?' …':''));C().VOICE.say(said,pitch(id));
         const m=(r.text||'').match(/^\s*CMD:\s*([\w-]+)\s*$/m);if(m&&C().CMDS[m[1]])C().offer(log(),m[1]);}}
     catch(_){stop();p.remove();note('تعذر الاتصال.');}
-    finally{el&&el.classList.remove('talk');if(H3)H3.talk(id,false);busy=false;}}
+    finally{el&&el.classList.remove('talk');if(nw)nw.textContent='';busy=false;
+      M.seated.forEach(x=>{if(x!==id)hands.add(x);});
+      /* a bot named in this answer may answer next */
+      if(said&&hops<3){const nx=named(said,id).filter(x=>!Q.includes(x));if(nx.length){hops++;nx.forEach(x=>invite(x,true));note(a.name+' أحال الكلمة إلى '+nx.map(x=>C().agent(x).name).join(' و')+'.');Q=nx.concat(Q);}}
+      layout();}}
   async function end(){if(!M.log.length){note('لا يوجد محضر لحفظه بعد.');return;}if(!M.title)M.title='اجتماع '+new Date(M.at).toLocaleDateString('ar-SA-u-ca-gregory');
     note('مدير القاعة يكتب نتائج الاجتماع…');const p=document.createElement('div');p.className='tkc-cy';log().appendChild(p);const stop=C().cipher(p);
     try{const r=await C().gen(C().persona('meet','اكتب محضرًا ختاميًا لاجتماع ترأسه الرئيس شيبان. العنوان: '+M.title+'. الحاضرون: '+M.seated.map(x=>C().agent(x).name).join('، ')+'. اكتب بأسطر قصيرة: القرارات، المهام وصاحب كل مهمة، النقاط المعلّقة. لا تضف شيئًا لم يرد في المحضر.'),
@@ -5148,12 +5115,13 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
     v.addEventListener('click',e=>{if(e.target.closest('[data-close]')){v.remove();return;}const it=e.target.closest('.tkh-it');if(!it)return;const m=A[+it.dataset.i];
       v.innerHTML=`<h3>${esc(m.title)}</h3><div class="tkh-it"><small>${new Date(m.at).toLocaleString('ar-SA-u-ca-gregory')} · ${esc(m.owner||'')}</small><p><b>النتائج</b>\n${esc(m.result||'')}</p></div><div class="tkh-it"><p><b>المحضر</b>\n${esc(m.log.map(x=>(x.who?x.who+': ':'')+x.t).join('\n\n'))}</p></div><button type="button" class="tkc-run" data-close>رجوع للقاعة</button>`;});
     st.appendChild(v);}
-  function start(m){M=m;hands=new Set();save();$h('#tkhLog').innerHTML='';$h('#tkhTitle').value=M.title||'';$h('#tkhTopic').textContent='بانتظار جدول أعمال الرئيس';
+  function start(m){M=m;hands=new Set();Q=[];running=false;save();$h('#tkhLog').innerHTML='';$h('#tkhTitle').value=M.title||'';
+    const last=M.log.filter(x=>x.who).slice(-1)[0];wall(last&&last.who,last&&last.t);
     if(M.log.length)M.log.slice(-12).forEach(x=>x.who?C().bubble(log(),x.who==='الرئيس شيبان'?'tkc-u':'tkc-b',x.t,x.who):note(x.t));else note('أهلًا بالرئيس شيبان. اضغط على الكرسي الفارغ لاستدعاء صاحبه، واضغط على كرسي الحاضر ليجيب، واضغط مطولًا عليه لإحصائياته أو مغادرته.');
-    dock();layout();hands_();if(H3)H3.screen();}
-  function open(){build();C().market();const d=document.getElementById('tkHall');d.hidden=false;setTimeout(()=>{if(H3)H3.wake();},60);document.documentElement.classList.add('tk-lock');
-    if(!M){let cur=null;try{cur=JSON.parse(LS.g('tk-meeting-cur')||'null');}catch(_){}start(cur&&cur.id?cur:fresh());}else{dock();requestAnimationFrame(layout);}}
-  window.TKHALL={open,invite:id=>{if(!M)open();invite(id);},leave:id=>leave(id),index:()=>IDX.all()};
+    dock();layout();}
+  function open(){build();C().market();const d=document.getElementById('tkHall');d.hidden=false;document.documentElement.classList.add('tk-lock');
+    if(!M){let cur=null;try{cur=JSON.parse(LS.g('tk-meeting-cur')||'null');}catch(_){}start(cur&&cur.id?cur:fresh());}else{dock();layout();}}
+  window.TKHALL={open,invite:id=>{if(!M)open();invite(id);},leave:id=>leave(id),index:()=>IDX.all(),named:t=>named(t)};
 })();
 
 (function(){
@@ -9149,5 +9117,5 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
   window.TIKO_AGENT={start,stop,tools,_conf:conf};
 })();
 
-</script><script>(function(){var B='350c07a198',hid=0,last=0;function chk(){var now=Date.now();if(now-last<30000)return;last=now;fetch('./?nc='+now,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var B='([0-9a-f]{10})'/);if(m&&m[1]!==B){var k='wv-upd-'+m[1],n=0;try{n=+sessionStorage.getItem(k)||0;sessionStorage.setItem(k,n+1);}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){});}chk();document.addEventListener('visibilitychange',function(){if(document.hidden){hid=Date.now();}else if(hid&&Date.now()-hid>20000){chk();}});addEventListener('pageshow',function(e){if(e.persisted)chk();});addEventListener('focus',function(){if(hid&&Date.now()-hid>20000)chk();});})();</script></body>
+</script><script>(function(){var B='5d362e67b0',hid=0,last=0;function chk(){var now=Date.now();if(now-last<30000)return;last=now;fetch('./?nc='+now,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var B='([0-9a-f]{10})'/);if(m&&m[1]!==B){var k='wv-upd-'+m[1],n=0;try{n=+sessionStorage.getItem(k)||0;sessionStorage.setItem(k,n+1);}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){});}chk();document.addEventListener('visibilitychange',function(){if(document.hidden){hid=Date.now();}else if(hid&&Date.now()-hid>20000){chk();}});addEventListener('pageshow',function(e){if(e.persisted)chk();});addEventListener('focus',function(){if(hid&&Date.now()-hid>20000)chk();});})();</script></body>
 </html>

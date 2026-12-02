@@ -51,6 +51,19 @@ ASSETS = [
     ('XOM', 'إكسون موبيل', 'us'), ('WMT', 'وولمارت', 'us'), ('QQQ', 'صندوق ناسداك 100', 'us'), ('GLD', 'صندوق الذهب', 'us'),
     ('SPY', 'صندوق إس آند بي 500', 'us'),
 ]
+# ---------- assets outside the platform: the wider external-radar universe (pro/ext/), traded only from ext.from on ----------
+XR = R.get('ext') or {}
+EXT = []
+if XR.get('enabled'):
+    try:
+        _ids = {a for a, _, _ in ASSETS}
+        EXT = [(x['id'], x['name'] + ' (خارج المنصة)', x['kind']) for x in json.load(open(os.path.join(ROOT, 'pro', 'ext', 'index.json'), encoding='utf-8'))
+               if x['id'] not in _ids and x['kind'] in ('sa', 'us')]
+    except Exception:
+        EXT = []
+EXTSET = {a for a, _, _ in EXT}
+EXT_FROM = XR.get('from', '2099-01-01')
+
 TFN = {'M': 'الشهري', 'W': 'الأسبوعي', 'D': 'اليومي', 'H4': '4 ساعات'}
 DIRN = {'up': 'صاعد', 'down': 'هابط', 'flat': 'محايد'}
 
@@ -222,7 +235,7 @@ def week_key(d, kind):
     return d - dt.timedelta(days=(wd + 1) % 7 if kind == 'sa' else wd)
 
 def load(aid, kind):
-    j = json.load(open(os.path.join(ROOT, 'pro', kind, f'{aid}.json')))
+    j = json.load(open(os.path.join(ROOT, 'pro', 'ext' if aid in EXTSET else '', kind, f'{aid}.json')))
     if kind == 'cx':
         d = bars(j['1d']); m = bars(j.get('1M', [])); h4 = bars(j.get('4h', []))
         for x in d: x['t'] = int(dt.datetime.combine(day(x['t']), dt.time(), dt.timezone.utc).timestamp())
@@ -405,18 +418,23 @@ def confluence(sc, tfs):
 fx = lambda kind: (1 / SAR) if kind == 'sa' else 1.0
 
 def run(now, launch=LAUNCH):
-    names = {a: (n, k) for a, n, k in ASSETS}
+    names = {a: (n, k) for a, n, k in ASSETS + EXT}
     ticks, last, errs, prep, fresh = [], {}, [], {}, {}
-    for aid, name, kind in ASSETS:
+    for aid, name, kind in ASSETS + EXT:
+        ext = aid in EXTSET
         try:
             P = prepare(aid, kind, now, launch)
         except FileNotFoundError:
-            errs.append(f'{aid}: no data yet'); continue
+            if not ext: errs.append(f'{aid}: no data yet')
+            continue
         except Exception as e:
-            errs.append(f'{aid}: {str(e)[:100]}'); continue
-        if not P: errs.append(f'{aid}: not enough data'); continue
+            if not ext: errs.append(f'{aid}: {str(e)[:100]}')
+            continue
+        if not P:
+            if not ext: errs.append(f'{aid}: not enough data')
+            continue
         prep[aid] = P; last[aid] = P['d'][-1]['c']
-        fresh[aid] = {'name': name, 'kind': kind, 'd': day(P['d'][-1]['t']).isoformat(), 'h4': P['h4'][-1]['T'].strftime('%Y-%m-%d %H:%MZ') if P['h4'] else None}
+        if not ext: fresh[aid] = {'name': name, 'kind': kind, 'd': day(P['d'][-1]['t']).isoformat(), 'h4': P['h4'][-1]['T'].strftime('%Y-%m-%d %H:%MZ') if P['h4'] else None}
         h4days = {z['date'] for z in P['h4']}
         for z in P['h4']: ticks.append((z['T'], 0, aid, kind, 'h4', z))
         for i, c in P['ctx'].items():
@@ -609,6 +627,7 @@ def run(now, launch=LAUNCH):
 
     def try_roll(a, kind, z, c, T):
         nonlocal cash, n
+        if a in EXTSET and (T.date().isoformat() < EXT_FROM or sum(1 for q in pos if q in EXTSET) >= XR.get('max_open', 2)): return
         if a == SWEEP or a in pos or kind not in RO['markets'] or len(pos) >= RO['max_open']: return
         cost = (2 * FEE[kind] + 2 * SLIP) * 100
         if RO.get('target_mode', 'fixed') == 'fixed' and RO['target_pct'] - cost < RO.get('min_net_target_pct', 0): return   # costs would eat too much of a 1% target
@@ -726,6 +745,7 @@ def run(now, launch=LAUNCH):
     def try_short(a, kind, z, c, T):
         """Mirror of try_roll for falling markets: sell a bounce in a downtrend (perpetual futures)."""
         nonlocal cash, n
+        if a in EXTSET: return
         SO = RO.get('short') or {}
         if not SO.get('enabled') or a == SWEEP or a in pos or kind not in SO.get('markets', []) or len(pos) >= RO['max_open']: return
         cost = (2 * FEE[kind] + 2 * SLIP) * 100

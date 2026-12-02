@@ -186,18 +186,38 @@ def analyse(mk, sym, b, h1, d):
             'e20s': [rd(x) for x in e20[-40:]], 'e50s': [rd(x) for x in e50[-40:]]}
 
 
+def save_ext(mk, sym, d, m, h4):
+    """Candles for the paper portfolio, so it can trade a technically good setup outside the platform's list."""
+    if len(d) < 60:
+        return
+    r = lambda v: round(v, 4)
+    j = {'id': sym, 'updated': NOW.strftime('%Y-%m-%dT%H:%MZ'),
+         'd': [[x[0], r(x[1]), r(x[2]), r(x[3]), r(x[4]), None] for x in d[-400:]],
+         'm': [[x[0], r(x[1]), r(x[2]), r(x[3]), r(x[4]), None] for x in m[-180:]],
+         '4h': [[x[0], r(x[1]), r(x[2]), r(x[3]), r(x[4]), None] for x in h4]}
+    os.makedirs(os.path.join(ROOT, 'ext', mk), exist_ok=True)
+    json.dump(j, open(os.path.join(ROOT, 'ext', mk, sym + '.json'), 'w'), separators=(',', ':'))
+
+
 def main():
     import yfinance as yf
     uni = [(s, s, 'us') for s in US] + [(c, c + '.SR', 'sa') for c in SA]
     syms = [y for _, y, _ in uni]
     out = {'updated': NOW.strftime('%Y-%m-%dT%H:%MZ'), 'items': [], 'scanned': 0, 'candles': 0, 'failed': []}
     h1 = yf.download(syms, period='60d', interval='1h', group_by='ticker', auto_adjust=False, progress=False, threads=True)
-    dd = yf.download(syms, period='1y', interval='1d', group_by='ticker', auto_adjust=False, progress=False, threads=True)
+    dd = yf.download(syms, period='2y', interval='1d', group_by='ticker', auto_adjust=False, progress=False, threads=True)
+    try:
+        mm = yf.download(syms, period='max', interval='1mo', group_by='ticker', auto_adjust=False, progress=False, threads=True)
+    except Exception:
+        mm = None
+    ext_idx = []
     for c, y, mk in uni:
         try:
             r1 = rows(h1[y]); rd_ = rows(dd[y])
             b = to4h(r1)
             out['candles'] += len(b)
+            save_ext(mk, c, rd_, rows(mm[y]) if mm is not None else [], b)
+            ext_idx.append({'id': c, 'kind': mk, 'name': SA[c][0] if mk == 'sa' else US[c]})
             a = analyse(mk, c, b, [[x[0], x[1], x[2], x[3], x[4]] for x in r1], [[x[0], x[1], x[2], x[3], x[4]] for x in rd_])
             out['scanned'] += 1
             if a:
@@ -205,6 +225,8 @@ def main():
                 out['items'].append(a)
         except Exception as e:
             out['failed'].append(f'{c}: {str(e)[:60]}')
+    if ext_idx:
+        json.dump(ext_idx, open(os.path.join(ROOT, 'ext', 'index.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
     out['items'].sort(key=lambda x: -x['score'])
     out['items'] = out['items'][:30]
     os.makedirs(ROOT, exist_ok=True)
