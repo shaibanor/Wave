@@ -1,0 +1,226 @@
+{
+  "date": "2026-12-02",
+  "audit": [
+    {
+      "bot": "البيانات اللحظية (intraday.yml)",
+      "issue": "الجدولة كل 15 دقيقة لكن آخر تشغيل كان 2026-12-01 12:22Z. pro/live_status.json عمره نحو 19 ساعة، وأسعار الأسهم الأمريكية لحظيًا ما زالت عند يوم 2026-11-30. السبب: GitHub يتجاوز الجداولات المتقاربة.",
+      "severity": "high"
+    },
+    {
+      "bot": "بيانات المنصة (pro-data.yml)",
+      "issue": "الجدولة كل 4 ساعات (6 مرات يوميًا)، والفعلي 3 تشغيلات منذ 2026-12-01 02:00Z (02:07 و03:05 و22:40). البيانات اليومية سليمة، لكن شموع 4 ساعات تتأخر بين التشغيلات.",
+      "severity": "medium"
+    },
+    {
+      "bot": "البيانات السريعة (quick.yml)",
+      "issue": "pro/quick_status.json متوقف عند 2026-11-26 19:54Z (أكثر من 5 أيام)، ولا توجد جدولة تلقائية للملف.",
+      "severity": "medium"
+    },
+    {
+      "bot": "بيانات المنصة: سهم 1325",
+      "issue": "status.json يقول ok=false مع الرسالة 'only 41 daily rows'، بينما الملف فيه 1245 صفًا يوميًا. لكن آخر شمعة يومية فيه 2026-11-30 وآخر تحديث 2026-12-01 02:08Z، فالسهم متأخر يومًا وتحديثه يفشل.",
+      "severity": "medium"
+    },
+    {
+      "bot": "بيانات المنصة: حجم التداول الأمريكي داخل اليوم",
+      "issue": "مجموع أحجام شموع الساعة لا يطابق الحجم اليومي. مثال 2026-12-01: NVDA مجموع الساعة 1.30 مليار والحجم اليومي 230 مليون، وAAPL 113 مليون مقابل 37 مليون. أي فحص حجم على 4 ساعات أو ساعة في الأسهم الأمريكية غير موثوق.",
+      "severity": "medium"
+    },
+    {
+      "bot": "بيانات المنصة: الأسهم السعودية",
+      "issue": "آخر شمعة يومية لعشرين سهمًا أُعيد بناؤها من شموع الساعة (status.notes). مقبول مؤقتًا، ويحتاج مطابقة مع إغلاق تداول الرسمي.",
+      "severity": "low"
+    },
+    {
+      "bot": "المحفظة التجريبية (paper.py)",
+      "issue": "فلتر الأحداث يقرأ pro/events.json فقط، وفيه قرارات الفيدرالي وحدها. تقرير الوظائف (2026-12-04) والتضخم CPI (2026-12-10) موجودان في calendar.json فقط، فالبوت لا يمنع الدخول قبلهما.",
+      "severity": "medium"
+    },
+    {
+      "bot": "المحفظة التجريبية (paper.py)",
+      "issue": "الصفقتان المفتوحتان (COST وWMT) من قطاع واحد (تجزئة دفاعية) ودخلتا يوم 2026-12-01، ومعًا قرابة نصف رأس المال المستثمر (invested 492,803 من equity 1,026,662). العائد/المخاطرة 0.52 و0.40.",
+      "severity": "medium"
+    },
+    {
+      "bot": "الرادار الخارجي (ext_radar.py)",
+      "issue": "قيمة ev (متوسط الحالات المشابهة بعد التكاليف) سالبة في أغلب الأسهم ذات العينة الكافية، ومع ذلك يُعطى ok=true لـ MSFT و2050 وINTU. السبب أن ev تُستخدم تحذيرًا ونقاطًا فقط، وليست شرط رفض.",
+      "severity": "medium"
+    },
+    {
+      "bot": "شيبو (التحقق المتبادل)",
+      "issue": "قاعدة بيانات lessons/shared في الصفحة GXbgd9DggmAfwMNQL5RrZQ غير متاحة لهذا الحساب ('no such artifact … or no access')، فلم أراجع تقرير شيبو هذه المرة.",
+      "severity": "medium"
+    }
+  ],
+  "shibo_checked": {
+    "date": null,
+    "verdicts": [],
+    "to_owner": [
+      "الوصول إلى قاعدة بيانات شيبو (lessons/shared) مرفوض لهذا الحساب. يحتاج الرئيس إلى مشاركة الصفحة أو تأكيد رابطها."
+    ]
+  },
+  "reviews": [
+    {
+      "item": "رادار: MSFT شراء ارتداد عند 475.58 (هدف 485.09، وقف 461.31)",
+      "source": "pro/ext_radar.json",
+      "verdict": "rejected",
+      "reason": "العائد/المخاطرة 0.67، وev التاريخية −1.03% (عينة 3 فقط). الاتجاه اليومي هابط والسعر تحت متوسط 50 على 4 ساعات بنحو −7%. مقاومة 483.74 قبل الهدف، وتقرير الوظائف 12-04 والفيدرالي 12-09 خلال المهلة.",
+      "evidence_urls": [
+        "https://github.com/shaibanor/Wave/blob/main/pro/ext_radar.json",
+        "https://fxnx.com/en/blog/december-2026-economic-calendar-jobs-4-dec-fomc-9-dec-cpi-10"
+      ]
+    },
+    {
+      "item": "رادار: 2050 صافولا ارتداد عند 21.67",
+      "source": "pro/ext_radar.json",
+      "verdict": "rejected",
+      "reason": "33 حالة مشابهة متوسطها −0.42% بعد التكاليف، والسعر تحت متوسط 200 اليومي بـ −15%. حجم اليوم 0.55× متوسط 20 يومًا، فلا يوجد استسلام بيعي يدعم الارتداد. اختبار المنصة: ارتدادات السوق السعودي سالبة بعد تكلفة 0.4%.",
+      "evidence_urls": [
+        "https://github.com/shaibanor/Wave/blob/main/pro/ext_radar.json",
+        "https://github.com/shaibanor/Wave/blob/main/pro/sa/2050.json"
+      ]
+    },
+    {
+      "item": "رادار: INTU ارتداد عند 273.72",
+      "source": "pro/ext_radar.json",
+      "verdict": "rejected",
+      "reason": "27 حالة مشابهة: احتمال الوقف 37% مقابل 11% للهدف، وev −0.43%. السعر تحت متوسط 50 على 4 ساعات بـ −11%، ومقاومة 277.57 قبل الهدف.",
+      "evidence_urls": [
+        "https://github.com/shaibanor/Wave/blob/main/pro/ext_radar.json"
+      ]
+    },
+    {
+      "item": "المحفظة التجريبية: فتح COST عند 1078.31 (2026-12-01)",
+      "source": "paper.py",
+      "verdict": "approved",
+      "reason": "الاتجاه صاعد يوميًا وأسبوعيًا وشهريًا، والسعر فوق متوسط 200 بـ +9.7%. تهدئة RSI(4س) 46 وحجم طبيعي (1.02×). هذا دخول مع الاتجاه بعد تصحيح، يتفق مع أدبيات RSI(2). تحفظ: العائد/المخاطرة 0.52 يحتاج نجاحًا فوق 66%، وتقرير الوظائف يوم 12-04. موعد نتائج كوستكو في ديسمبر لم أتحقق منه بعد، فيجب التحقق منه قبل التاريخ.",
+      "evidence_urls": [
+        "https://github.com/shaibanor/Wave/blob/main/pro/us/COST.json"
+      ]
+    },
+    {
+      "item": "المحفظة التجريبية: فتح WMT عند 127.46 (2026-12-01)",
+      "source": "paper.py",
+      "verdict": "rejected",
+      "reason": "العائد/المخاطرة 0.40 (الهدف +1.6% والوقف −4%)، وتوجد مقاومة 128.27 قبل الهدف بحسب الرادار. الصفقة تكرر تعرض COST في القطاع نفسه وفي اليوم نفسه، والمحفظة مستثمرة بالكامل (util 100%).",
+      "evidence_urls": [
+        "https://github.com/shaibanor/Wave/blob/main/pro/us/WMT.json",
+        "https://github.com/shaibanor/Wave/blob/main/pro/ext_radar.json"
+      ]
+    },
+    {
+      "item": "المحفظة التجريبية: إغلاق GOOGL ربح +4.63% (11-25 → 11-30)",
+      "source": "paper.py",
+      "verdict": "approved",
+      "reason": "الدخول عند دعم لُمس 5 مرات، والخروج 284.20 قرب الهدف 284.35. السعر بعد ذلك 299.98، فالقرار سليم.",
+      "evidence_urls": [
+        "https://github.com/shaibanor/Wave/blob/main/pro/us/GOOGL.json"
+      ]
+    },
+    {
+      "item": "المحفظة التجريبية: إغلاق GLD ربح +2.51% (11-25 → 11-27)",
+      "source": "paper.py",
+      "verdict": "approved",
+      "reason": "ارتداد من تشبع RSI 29 على 4 ساعات. الخروج 333.05 فوق الهدف 331.05 (افتتاح بفجوة). يُنصح بالتحقق من منطق التنفيذ عند الفجوات. الذهب ما زال تحت متوسط 200 بـ −17.7%، فالخروج السريع كان صائبًا.",
+      "evidence_urls": [
+        "https://github.com/shaibanor/Wave/blob/main/pro/us/GLD.json"
+      ]
+    },
+    {
+      "item": "منطقة دعم BTC 56,870–60,430 (داخلها)",
+      "source": "pro/zones.json",
+      "verdict": "rejected",
+      "reason": "نسبة الصمود 1.0 محسوبة من صمودين فقط من 5 لمسات. السعر تحت متوسط 200 بـ −16.5%، وتدفقات صناديق ETF خارجة (−$314M في 12-01 و−$423.5M في 11-30). Glassnode تضع تكلفة حاملي المدى القصير عند 75.6 ألف، وتركّز التصفيات بين 59.5 و62.6 ألف، فالمنطقة معرّضة للكسر.",
+      "evidence_urls": [
+        "https://github.com/shaibanor/Wave/blob/main/pro/zones.json",
+        "https://en.coin-turk.com/bitcoin-etfs-see-314-million-outflows-ethereum-funds-nearly-flat-in-december-start/",
+        "https://www.cointribune.com/en/bitcoin-glassnode-warns-about-liquidity-shortage-and-capital-flight/"
+      ]
+    },
+    {
+      "item": "منطقة دعم 2280 المراعي 41.04–42.38 (داخلها)",
+      "source": "pro/zones.json",
+      "verdict": "approved",
+      "reason": "7 لمسات و7 صمودات وكسر واحد. صالحة كمنطقة مراقبة فقط، فالحجم 0.44× والسعر تحت متوسط 200 بـ −5.5%، ولا تكفي للدخول بلا شمعة تأكيد.",
+      "evidence_urls": [
+        "https://github.com/shaibanor/Wave/blob/main/pro/zones.json",
+        "https://github.com/shaibanor/Wave/blob/main/pro/sa/2280.json"
+      ]
+    },
+    {
+      "item": "مناطق الأسهم الأمريكية النشطة (17 منطقة)",
+      "source": "pro/zones.json",
+      "verdict": "approved",
+      "reason": "كلها بعيدة (far) عن السعر الحالي، فلا يوجد إجراء اليوم. ملاحظة: مناطق قديمة جدًا مثل ZEC (169–316 والسعر 844) لا فائدة منها وتُستبعد.",
+      "evidence_urls": [
+        "https://github.com/shaibanor/Wave/blob/main/pro/zones.json"
+      ]
+    }
+  ],
+  "markets": {
+    "crypto_liquidity": "سلبية. صناديق BTC الفورية: −$423.5M في 11-30 و−$314.4M في 12-01، منها IBIT −$398.4M، مقابل دخول إلى GBTC وFBTC. صناديق ETH قرب التعادل (−$0.5M). المصدر يذكر رقمين لـ 12-01 (314.4 و314.9). Glassnode (11-11): المعروض من العملات المستقرة نقص 14.2 مليار دولار خلال 30 يومًا (بيانات DefiLlama)، وهو أسرع هبوط منذ يونيو 2022، و35% فقط من بيتكوين المدى القصير في ربح. معدلات التمويل والفائدة المفتوحة الحالية: لم أتحقق منها هذه المرة.",
+    "momentum": "العملات: BTC عند 59,695 (−23.8% في 30 يومًا، تحت متوسطي 50 و200 بـ −17.7% و−16.5%، RSI يومي 28). ETH عند 1,654 (−27% في 30 يومًا، RSI 29)، والاتجاه هابط مع تشبع. الأسهم الأمريكية: SPY +3.2% في أسبوع وفوق متوسط 200 بـ +0.7%، وQQQ تحت متوسط 200 بـ −2.1%، فهو ارتداد بعد هبوط 20 نوفمبر (SPX −3.7% في يوم). الذهب −12.7% في 30 يومًا، وبرنت 92 (−16% في 30 يومًا). المصدر: شموع المنصة حتى 2026-12-01.",
+    "events_next_7d": [
+      "2026-12-04 تقرير الوظائف الأمريكية لشهر نوفمبر (8:30 ET)",
+      "2026-12-09 قرار الفيدرالي مع التوقعات الاقتصادية (2:00 PM ET)",
+      "2026-12-10 التضخم CPI لشهر نوفمبر (خارج الأيام السبعة بيوم واحد، ومؤثر)",
+      "تنبيه: الصفحة نقلت احتمال 95% لرفع الفائدة من سوق تنبؤات، وهذا غير مؤكد ويخالف السياق المعتاد. يُتحقق منه عبر CME FedWatch قبل اعتماده."
+    ],
+    "saudi": "تاسي أغلق 12-01 عند 10,156.42 (+0.34%)، أعلى مستوى في 8 جلسات. التداول 4.18 مليار ريال، والصاعدة 186 مقابل 77 هابطة. دار الأركان (4300) −7.3%. المؤشر تحت متوسط 200 بـ −5.9% بحسب شموع المنصة.",
+    "us": "ارتداد بداية ديسمبر بقيادة التقنية والرقائق، بعد هبوط حاد في 20 نوفمبر شمل السوق كله (NVDA −14% وAMD −13% وTSM −9.5%، ثم ارتداد قوي في 23 نوفمبر). أرقام إغلاق المؤشرات من المصدر الإخباري لم أقرأها (الصفحات حُجبت)، والأرقام هنا من شموع المنصة.",
+    "sources": [
+      "https://en.coin-turk.com/bitcoin-etfs-see-314-million-outflows-ethereum-funds-nearly-flat-in-december-start/",
+      "https://www.cointribune.com/en/bitcoin-glassnode-warns-about-liquidity-shortage-and-capital-flight/",
+      "https://fxnx.com/en/blog/december-2026-economic-calendar-jobs-4-dec-fomc-9-dec-cpi-10",
+      "https://www.arabnews.com/finance/closing-bell-saudi-arabias-tasi-climbs-to-highest-level-in-8-sessions-3014758"
+    ]
+  },
+  "self_score": {
+    "past_verdicts_checked": 0,
+    "correct": 0,
+    "notes": "أول تشغيل، ولا توجد أحكام سابقة في pro/prof_review.json. سأقيس أحكام اليوم في التشغيلات القادمة: رفض MSFT و2050 وINTU وWMT ومنطقة BTC، وقبول COST."
+  },
+  "knowledge": [
+    {
+      "date": "2026-12-02",
+      "lesson": "قاعدة ارتداد الهبوط الحاد على 4 ساعات (هدف 2%/وقف 3%) سالبة التوقع في الأمريكي والسعودي والعملات على بيانات المنصة. رفع نسبة النجاح بتصغير الهدف لا يُصلح التوقع.",
+      "source_url": "https://github.com/shaibanor/Wave/blob/main/scripts/ext_radar.py"
+    },
+    {
+      "date": "2026-12-02",
+      "lesson": "RSI(2) يومي < 10 فوق متوسط 200 مع الخروج فوق متوسط 5: نجاح 71% وتوقع +0.62% في الأمريكي، و+1.75% في العملات، وسالب في السعودي بعد التكاليف (داخل العينة).",
+      "source_url": "https://chartschool.stockcharts.com/table-of-contents/trading-strategies-and-models/trading-strategies/rsi-2"
+    },
+    {
+      "date": "2026-12-02",
+      "lesson": "انعكاس الأسبوع (Lehmann 1990): الخاسرون +0.86% إلى +1.24% في الأسبوع التالي، والرابحون −0.35% إلى −0.55%.",
+      "source_url": "https://www.nber.org/papers/w2533"
+    },
+    {
+      "date": "2026-12-02",
+      "lesson": "في بيتكوين، عائد أول نصف ساعة يتنبأ بآخر نصف ساعة، وأقوى في الجلسات عالية الحجم والتذبذب (Financial Review 2022).",
+      "source_url": "https://research.birmingham.ac.uk/en/publications/bitcoin-intraday-time-series-momentum/"
+    },
+    {
+      "date": "2026-12-02",
+      "lesson": "كثرة تجارب الإعدادات ترفع احتمال الإفراط في الملاءمة، فلا يُعتمد أي تحسين بلا اختبار خارج العينة.",
+      "source_url": "https://papers.ssrn.com/abstract=2326253"
+    },
+    {
+      "date": "2026-12-02",
+      "lesson": "جداولات GitHub المتقاربة (كل 15 دقيقة) تُتجاوز كثيرًا. لا يُعتمد على cron للبيانات اللحظية.",
+      "source_url": "https://github.com/shaibanor/Wave/actions"
+    },
+    {
+      "date": "2026-12-02",
+      "lesson": "حجم شموع الساعة الأمريكية من المزود لا يطابق الحجم اليومي، فمقارنة الحجم تُجرى على اليومي فقط.",
+      "source_url": "https://github.com/shaibanor/Wave/blob/main/pro/us/NVDA.json"
+    }
+  ],
+  "proposals": [
+    "الرادار: جعل ev < 0 على 8 حالات أو أكثر شرط رفض بدل التحذير، وإضافة نمط RSI(2) اليومي فوق متوسط 200 (أمريكي + عملات) بمفتاح مطفأ افتراضيًا. يحتاج قرار الرئيس.",
+    "المحفظة التجريبية: إضافة الوظائف وCPI إلى pro/events.json، أو جعل paper.py يقرأ calendar.json، لمنع الدخول قبلها. يحتاج قرار الرئيس.",
+    "المحفظة التجريبية: حد أقصى لصفقتين من القطاع نفسه أو أصلين مترابطين فوق 0.7.",
+    "البيانات: تشغيل intraday بخدمة خارجية (Cloudflare Cron) تستدعي workflow_dispatch بدل cron في GitHub، وإصلاح جلب سهم 1325."
+  ]
+}
