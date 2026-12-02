@@ -1197,7 +1197,7 @@ def main():
     if os.path.exists(os.path.join(ROOT, 'vault', 'prof_key.json')):
         json.dump(encrypt(pr, 'prof_key.json'), open(os.path.join(ROOT, 'vault', 'prof.json'), 'w'), separators=(',', ':'))
     T = r['totals']
-    print(f"universe={r['universe']} open={T['open_n']} closed={T['closed_n']} equity={T['equity_usd']} util={T['util']}% cycle={r['cycle']['progress_pct']}% errors={len(r['errors'])}")
+    print(f"universe={r['universe']}+ext{len(EXT)} open={T['open_n']} closed={T['closed_n']} equity={T['equity_usd']} util={T['util']}% cycle={r['cycle']['progress_pct']}% errors={len(r['errors'])}")
 
 if __name__ == '__main__':
     main()
