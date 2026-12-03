@@ -4787,7 +4787,7 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
     status(id)?'حالتك الآن في المنصة:\n'+status(id):'',MKT||'',REV&&(id==='prof'||id==='mgr')?'آخر تقرير تدقيق للبروفيسور ('+(REV.date||'')+'): '+JSON.stringify({audit:REV.audit,reviews:REV.reviews,markets:REV.markets,self_score:REV.self_score}).slice(0,3000):'',extra||''].filter(Boolean).join('\n');}
 
   /* ---------- the model call ---------- */
-  async function gen(sys,contents,opt){opt=opt||{};const mk=th=>({systemInstruction:{parts:[{text:sys}]},contents:contents.slice(-20),generationConfig:Object.assign({temperature:.6,maxOutputTokens:opt.max||2048},th?{thinkingConfig:{thinkingBudget:0}}:{})});
+  async function gen(sys,contents,opt){opt=opt||{};const mk=th=>({systemInstruction:{parts:[{text:sys}]},contents:contents.slice(-20),generationConfig:Object.assign({temperature:opt.temp==null?.6:opt.temp,maxOutputTokens:opt.max||2048},th?{thinkingConfig:{thinkingBudget:0}}:{})});
     const url=await relay(),k=KEY.get();if(!url&&!k)return{need:true};await market();
     let r,j={};
     if(url){r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(mk(1))});j=await r.json().catch(()=>({}));}
@@ -4945,7 +4945,7 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
   const C=()=>window.TKCHAT;const SKIP={mgr:1,lobby:1,meet:1};
   const LS={g(k){try{return localStorage.getItem(k);}catch(_){return null;}},s(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v);}catch(_){}}};
   const IDX={all(){try{return JSON.parse(LS.g('tk-meetings')||'[]');}catch(_){return[];}},put(m){const a=IDX.all().filter(x=>x.id!==m.id);a.unshift(m);LS.s('tk-meetings',JSON.stringify(a.slice(0,60)));}};
-  let M=null,hands=new Set(),busy=false,Q=[],running=false,hops=0;
+  let M=null,hands=new Set(),busy=false,Q=[],running=false,hops=0,WHY={},H3=null;
   const staff=()=>C().agents().filter(a=>!SKIP[a.id]&&!a.room);
   const fresh=()=>({id:'m'+Date.now(),title:'',at:new Date().toISOString(),seated:[],log:[],result:'',owner:'مدير قاعة الاجتماعات'});
   const save=()=>{if(M)LS.s('tk-meeting-cur',JSON.stringify(M));};
@@ -5002,6 +5002,16 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
 .tkh-ch .qn{position:absolute;top:-4px;left:-6px;min-width:17px;height:17px;border-radius:9px;background:#f6e27a;color:#1a1200;font:800 10.5px/17px system-ui;text-align:center;display:none}.tkh-ch.qd .qn{display:block}
 .tkh-ch.boss{cursor:default}.tkh-ch.boss .st{width:60px;height:56px}.tkh-ch.boss .bk{background:linear-gradient(180deg,#6b4e12,#2a1c06);border-color:rgba(246,226,122,.7);left:4px;right:4px;height:40px}
 .tkh-ch.boss .pp{width:46px;margin-left:-23px}.tkh-ch.boss .bd{--c1:#f6e27a;--c2:#7a520c;width:42px}.tkh-ch.boss em{color:#f6e27a;font-weight:700;min-height:0}
+.tkh-room.is3d{padding:0;overflow:hidden;background:#070b18}.tkh-room.is3d>.tkh-row,.tkh-room.is3d>.tkh-mid{display:none}
+.tkh-3d{position:relative;height:min(54vh,470px);min-height:300px}.tkh-3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+.tkh-3d .tkh-wall{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:min(78%,520px);margin:0;z-index:2;background:linear-gradient(180deg,rgba(8,24,52,.94),rgba(4,10,24,.94));pointer-events:none}
+.tkh-lbs{position:absolute;inset:0;pointer-events:none;z-index:1}
+.tkh-lb{position:absolute;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:4px;white-space:nowrap;pointer-events:auto;cursor:pointer;padding:3px 8px 3px 7px;border-radius:999px;background:rgba(5,10,22,.82);border:1px solid color-mix(in srgb,var(--c1) 55%,transparent);font-size:11px;line-height:1.3;color:#e6eefb;box-shadow:0 2px 10px rgba(0,0,0,.45);-webkit-tap-highlight-color:transparent}
+
+.tkh-lb b{font-weight:700}.tkh-lb:not(.on){opacity:.62;border-style:dashed}.tkh-lb:not(.on) b::before{content:"+ ";color:#8fa0bd}
+.tkh-lb.talk{background:color-mix(in srgb,var(--c1) 28%,#050a16);border-color:var(--c1);box-shadow:0 0 14px color-mix(in srgb,var(--c1) 60%,transparent)}
+.tkh-lb i{font-style:normal;display:none}.tkh-lb.hand .hn{display:inline}.tkh-lb.qd .qn{display:inline-block;min-width:15px;height:15px;border-radius:8px;background:#f6e27a;color:#1a1200;font:800 10px/15px system-ui;text-align:center}
+.tkh-lb.boss{--c1:#f6e27a;transform:translate(-50%,-100%);cursor:default;color:#f6e27a;border-color:rgba(246,226,122,.7)}
 @keyframes tkhTalk{to{box-shadow:0 0 22px var(--c1),0 0 40px var(--c1);transform:scale(1.06)}}@keyframes tkhBob{50%{transform:translateY(-3px)}}@keyframes tkhMouth{to{height:7px;border-radius:0 0 8px 8px}}
 .tkh-act{display:flex;gap:8px;align-items:center;padding:8px 12px 2px;flex:0 0 auto;flex-wrap:wrap}
 .tkh-act button{display:inline-flex;align-items:center;gap:8px;border-radius:12px;padding:9px 14px;font-weight:700;font-size:13px;font-family:inherit;cursor:pointer;border:1px solid rgba(246,226,122,.55);background:linear-gradient(135deg,rgba(246,226,122,.18),rgba(246,226,122,.06));color:#f6e27a}
@@ -5047,10 +5057,10 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
     $('#tkhEnd').onclick=end;$('#tkhNew').onclick=()=>{if(M&&M.log.length&&!M.result)IDX.put(Object.assign({},M,{result:M.result||'(لم يُختم)'}));start(fresh());};
     $('#tkhIdxB').onclick=index;$('#tkhOrder').onclick=order;
     let lp=0,lpd=false;const stg=$('#tkhStage');
-    stg.addEventListener('pointerdown',e=>{const s=e.target.closest('.tkh-ch');lpd=false;clearTimeout(lp);if(s&&s.dataset.id&&M.seated.includes(s.dataset.id))lp=setTimeout(()=>{lpd=true;card(s.dataset.id);},550);});
+    stg.addEventListener('pointerdown',e=>{const s=e.target.closest('.tkh-ch,.tkh-lb');lpd=false;clearTimeout(lp);if(s&&s.dataset.id&&M.seated.includes(s.dataset.id))lp=setTimeout(()=>{lpd=true;card(s.dataset.id);},550);});
     ['pointerup','pointercancel','pointerleave'].forEach(ev=>stg.addEventListener(ev,()=>clearTimeout(lp)));
     stg.addEventListener('contextmenu',e=>{if(e.target.closest('.tkh-ch'))e.preventDefault();});
-    stg.addEventListener('click',e=>{if(lpd){lpd=false;return;}const c=$('#tkhStage .tkh-card');if(c&&!e.target.closest('.tkh-card'))c.remove();const s=e.target.closest('.tkh-ch');if(!s||!s.dataset.id)return;
+    stg.addEventListener('click',e=>{if(lpd){lpd=false;return;}const c=$('#tkhStage .tkh-card');if(c&&!e.target.closest('.tkh-card'))c.remove();const s=e.target.closest('.tkh-ch,.tkh-lb');if(!s||!s.dataset.id)return;
       const id=s.dataset.id;if(!M.seated.includes(id)){invite(id);return;}enqueue([id]);});}
   const $h=s=>document.querySelector('#tkHall '+s);
   const log=()=>$h('#tkhLog');
@@ -5066,7 +5076,8 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
     $h('#tkhCount').textContent=(M.seated.length?'الحاضرون '+M.seated.length+' من '+S.length:'المقاعد '+S.length+' · استدعِ من تريد')+' · يرأس الجلسة الرئيس شيبان';
     const ob=$h('#tkhOrder');ob.classList.toggle('stop',running);ob.innerHTML=running?STOP+'<span>إيقاف الدور</span>':PLAY+'<span>الإجابة بالترتيب</span>';ob.disabled=!M.seated.length;ob.style.opacity=M.seated.length?1:.45;
     $h('#tkhHint').textContent=!M.seated.length?'اضغط على الكرسي الفارغ لاستدعاء صاحبه.':running?'يجيب الحاضرون واحدًا بعد الآخر حسب الأرقام على الكراسي.':
-      'اضغط كرسيًا ليجيب صاحبه، أو «الإجابة بالترتيب» ليجيب الجميع. من تذكر اسمه في رسالتك يجيب فورًا.';}
+      'اضغط كرسيًا ليجيب صاحبه، أو «الإجابة بالترتيب» ليجيب الجميع. من تذكر اسمه في رسالتك يجيب فورًا.';H3&&H3.sync();}
+
   function dock(){const D=$h('#tkhDock');if(!D)return;D.innerHTML='';staff().forEach(a=>{const[c1,c2]=hue(a.id),b=document.createElement('button');b.type='button';b.className=M.seated.includes(a.id)?'on':'';
       b.style.setProperty('--c1',c1);b.style.setProperty('--c2',c2);b.innerHTML='<i></i>'+esc(a.name);b.onclick=()=>M.seated.includes(a.id)?card(a.id):invite(a.id);D.appendChild(b);});}
   function invite(id,quiet){if(M.seated.includes(id))return;M.seated.push(id);dock();layout();if(quiet)return;const a=C().agent(id),g='حاضر يا الرئيس شيبان، '+a.name+' في مقعده وجاهز.';line(a.name,g);C().VOICE.say(g,pitch(id));}
@@ -5086,23 +5097,28 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
     if(!M.seated.length){note('استدعِ بوتًا واحدًا على الأقل بالضغط على كرسيه، أو اذكر اسمه في رسالتك.');return;}
     I.value='';if(!M.title){M.title=q.slice(0,60);$h('#tkhTitle').value=M.title;}line('الرئيس شيبان',q,'tkc-u');
     hops=0;M.seated.forEach(id=>hands.add(id));
-    if(call.length){note('الكلمة لـ '+call.map(id=>C().agent(id).name).join(' ثم ')+' لأنك ذكرت '+(call.length>1?'أسماءهم':'اسمه')+'.');enqueue(call,true);}
+    if(call.length){call.forEach(id=>WHY[id]={k:'named',q});note('الكلمة لـ '+call.map(id=>C().agent(id).name).join(' ثم ')+' لأنك ذكرت '+(call.length>1?'أسماءهم':'اسمه')+'.');enqueue(call,true);}
     else{layout();note('رفع الحاضرون أيديهم ✋ — اضغط كرسي من تريد، أو «الإجابة بالترتيب».');}}
   function transcript(n){return M.log.slice(-(n||16)).map(x=>(x.who?x.who+': ':'')+x.t).join('\n');}
   async function speak(id){if(busy)return;busy=true;hands.delete(id);const el=$h('.tkh-ch[data-id="'+id+'"]');el&&el.classList.add('talk');layout();
     const a=C().agent(id),others=M.seated.filter(x=>x!==id).map(x=>C().agent(x).name).join('، ')||'لا أحد';const nw=$h('#tkhNow');if(nw)nw.textContent='يتحدث: '+a.name;
-    const ctx='أنت الآن في قاعة الاجتماعات يرأسها الرئيس شيبان. عنوان الاجتماع: '+(M.title||'—')+'. الحاضرون معك: '+others+'. الكلمة لك الآن. أجب بإيجاز (حتى 6 أسطر) بما يخص دورك وبالأرقام المتوفرة، ويمكنك البناء على كلام الحاضرين أو الاعتراض عليه بأدلة. إذا كانت المعلومة أو المشكلة عند بوت آخر فاذكر اسمه الكامل ليُمنح الكلمة بعدك، ولا تذكر أسماء البوتات الأخرى لغير ذلك. لا تحيِّ الرئيس مرة أخرى إن كنت حيّيته في المحضر.';
-    const p=document.createElement('div');p.className='tkc-cy';log().appendChild(p);log().scrollTop=log().scrollHeight;const stop=C().cipher(p);let said='';
-    try{await C().market();const r=await C().gen(C().persona(id,ctx),[{role:'user',parts:[{text:'محضر الاجتماع حتى الآن:\n'+transcript()+'\n\nالكلمة لك الآن يا '+a.name+'.'}]}],{max:1500});stop();p.remove();
+    const why=WHY[id]||{k:'turn'};delete WHY[id];const roster=staff().map(x=>x.name).join('، ');
+    const lead=why.k==='named'?'الرئيس شيبان وجّه إليك هذا بالاسم: «'+why.q+'». ابدأ بالإجابة عليه مباشرة في أول سطر.':why.k==='hand'?why.from+' أحال إليك الكلمة'+(why.q?' في: «'+why.q+'»':'')+'. أكمل من حيث توقف بما يخص دورك ولا تكرر كلامه.':'الكلمة لك الآن في دورك. أجب على آخر سؤال طرحه الرئيس بما يخص دورك.';
+    const ctx='أنت الآن في قاعة الاجتماعات يرأسها الرئيس شيبان. عنوان الاجتماع: '+(M.title||'—')+'. الحاضرون معك: '+others+'. '+lead+' أجب بإيجاز (حتى 6 أسطر) وبالأرقام المتوفرة فقط، ويمكنك البناء على كلام الحاضرين أو الاعتراض عليه بأدلة. لا تحيِّ الرئيس مرة أخرى إن كنت حيّيته في المحضر. إذا كان جزء من الجواب أو المشكلة من اختصاص بوت آخر، فاختم ردك بسطر مستقل بهذه الصيغة حرفيًا: «إحالة: <الاسم الكامل للبوت>» واذكر ما المطلوب منه في نفس السطر بعد شرطة. أسماء البوتات: '+roster+'. لا تحِل إلى نفسك ولا إلى من تكلم للتو.';
+    const p=document.createElement('div');p.className='tkc-cy';log().appendChild(p);log().scrollTop=log().scrollHeight;const stop=C().cipher(p);let said='',hand=null;H3&&H3.state(id,'think');
+    try{await C().market();const r=await C().gen(C().persona(id,ctx),[{role:'user',parts:[{text:'محضر الاجتماع حتى الآن:\n'+transcript()+'\n\nالكلمة لك الآن يا '+a.name+'.'}]}],{max:1500,temp:.4});stop();p.remove();
       if(r.need)note('المحادثة تحتاج مفتاح Gemini. افتح «حاور» في أي مكتب واحفظه مرة واحدة.');
       else if(r.err)note(r.err);
-      else{said=(r.text||'').replace(/^\s*CMD:.*$/m,'').trim()||'—';line(a.name,said+(r.cut?' …':''));C().VOICE.say(said,pitch(id));
+      else{let tx=(r.text||'').replace(/^\s*CMD:.*$/m,'');const hm=tx.match(/^[\s*•-]*(?:إحالة|احالة)\s*[:：]\s*(.+)$/m);if(hm){hand=hm[1].trim();tx=tx.replace(hm[0],'');}
+        said=tx.trim()||'—';line(a.name,said+(r.cut?' …':''));C().VOICE.say(said,pitch(id));H3&&H3.state(id,'talk',said.length);
         const m=(r.text||'').match(/^\s*CMD:\s*([\w-]+)\s*$/m);if(m&&C().CMDS[m[1]])C().offer(log(),m[1]);}}
     catch(_){stop();p.remove();note('تعذر الاتصال.');}
-    finally{el&&el.classList.remove('talk');if(nw)nw.textContent='';busy=false;
+    finally{el&&el.classList.remove('talk');if(nw)nw.textContent='';busy=false;if(H3&&!said)H3.state(id,'idle');
       M.seated.forEach(x=>{if(x!==id)hands.add(x);});
       /* a bot named in this answer may answer next */
-      if(said&&hops<3){const nx=named(said,id).filter(x=>!Q.includes(x));if(nx.length){hops++;nx.forEach(x=>invite(x,true));note(a.name+' أحال الكلمة إلى '+nx.map(x=>C().agent(x).name).join(' و')+'.');Q=nx.concat(Q);}}
+      if(said&&hops<3){const nx=(hand?named(hand,id):named(said,id)).filter(x=>!Q.includes(x)).slice(0,2);
+        if(nx.length){hops++;const task=hand?(hand.split(/\s[-–—:]\s?/).slice(1).join(' ').trim()):'';nx.forEach(x=>{invite(x,true);WHY[x]={k:'hand',from:a.name,q:task};});
+          note('↪ '+a.name+' أحال الكلمة إلى '+nx.map(x=>C().agent(x).name).join(' و')+(task?': '+task:'')+'.');Q=nx.concat(Q);if(!running)pump();}}
       layout();}}
   async function end(){if(!M.log.length){note('لا يوجد محضر لحفظه بعد.');return;}if(!M.title)M.title='اجتماع '+new Date(M.at).toLocaleDateString('ar-SA-u-ca-gregory');
     note('مدير القاعة يكتب نتائج الاجتماع…');const p=document.createElement('div');p.className='tkc-cy';log().appendChild(p);const stop=C().cipher(p);
@@ -5120,7 +5136,117 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
     if(M.log.length)M.log.slice(-12).forEach(x=>x.who?C().bubble(log(),x.who==='الرئيس شيبان'?'tkc-u':'tkc-b',x.t,x.who):note(x.t));else note('أهلًا بالرئيس شيبان. اضغط على الكرسي الفارغ لاستدعاء صاحبه، واضغط على كرسي الحاضر ليجيب، واضغط مطولًا عليه لإحصائياته أو مغادرته.');
     dock();layout();}
   function open(){build();C().market();const d=document.getElementById('tkHall');d.hidden=false;document.documentElement.classList.add('tk-lock');
-    if(!M){let cur=null;try{cur=JSON.parse(LS.g('tk-meeting-cur')||'null');}catch(_){}start(cur&&cur.id?cur:fresh());}else{dock();layout();}}
+    init3d();
+    if(!M){let cur=null;try{cur=JSON.parse(LS.g('tk-meeting-cur')||'null');}catch(_){}start(cur&&cur.id?cur:fresh());}else{dock();layout();}if(H3)H3.kick();}
+  /* ---------- the 3D board room: fixed camera behind the president's chair, a long table, six chairs a side,
+     people who look at whoever is talking, blink, and move their mouths while they speak ---------- */
+  function init3d(){if(H3!==null)return;H3=false;const room=$h('.tkh-room');if(!room)return;
+    const SRC=window.TK3D_SRC||'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
+    import(SRC).then(T=>{try{H3=build3d(T,room);}catch(e){H3=false;room.classList.remove('is3d');}}).catch(()=>{H3=false;});}
+  function build3d(T,room){
+    const box=document.createElement('div');box.className='tkh-3d';const lbl=document.createElement('div');lbl.className='tkh-lbs';
+    const ren=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});ren.outputColorSpace=T.SRGBColorSpace;ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.15;
+    ren.setPixelRatio(Math.min(2,window.devicePixelRatio||1));box.appendChild(ren.domElement);box.appendChild(lbl);
+    const wallEl=room.querySelector('.tkh-wall');room.insertBefore(box,wallEl);box.appendChild(wallEl);room.classList.add('is3d');
+    const scene=new T.Scene();scene.background=new T.Color(0x070b18);scene.fog=new T.Fog(0x070b18,16,30);
+    const cam=new T.PerspectiveCamera(38,1,.1,80);
+    scene.add(new T.HemisphereLight(0xd6e6ff,0x1b1426,.95));const key=new T.DirectionalLight(0xfff4e0,1.6);key.position.set(3,10,6);scene.add(key);
+    const spot=new T.SpotLight(0xffe2a8,60,22,.62,.55,1.4);spot.position.set(0,7.5,0);spot.target.position.set(0,0,0);scene.add(spot,spot.target);
+    const cyan=new T.PointLight(0x6fe3ff,14,16,1.6);cyan.position.set(0,3.2,-7);scene.add(cyan);
+    const std=(c,m,r,e,ei)=>new T.MeshStandardMaterial({color:c,metalness:m||0,roughness:r==null?.6:r,emissive:e||0,emissiveIntensity:ei||0});
+    const add=(g,m,x,y,z,p)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);(p||scene).add(o);return o;};
+    const tex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t;};
+    /* room shell: wooden floor, a carpet under the table, walls with light strips, a night skyline window on the far wall */
+    const floor=tex(512,512,(g,w,h)=>{g.fillStyle='#2a1d14';g.fillRect(0,0,w,h);for(let i=0;i<16;i++){g.fillStyle=i%2?'#2f2118':'#271a12';g.fillRect(0,i*32,w,31);}g.strokeStyle='rgba(0,0,0,.35)';for(let i=0;i<16;i++){const o=(i*97)%w;g.beginPath();g.moveTo(o,i*32);g.lineTo(o,i*32+32);g.stroke();}});
+    floor.wrapS=floor.wrapT=T.RepeatWrapping;floor.repeat.set(3,4);add(new T.PlaneGeometry(16,24),new T.MeshStandardMaterial({map:floor,roughness:.55,metalness:.1}),0,0,0).rotation.x=-Math.PI/2;
+    add(new T.PlaneGeometry(6.4,11.6),std(0x13213f,.1,.9),0,.005,0).rotation.x=-Math.PI/2;
+    const wallM=std(0x0d1527,.2,.85);add(new T.PlaneGeometry(16,8),wallM,0,4,-8);
+    [-1,1].forEach(sd=>{const w=add(new T.PlaneGeometry(24,8),wallM,sd*7.5,4,0);w.rotation.y=-sd*Math.PI/2;
+      for(let i=-4;i<=4;i++)add(new T.BoxGeometry(.05,5,.05),new T.MeshBasicMaterial({color:i%2?0x2a4a7a:0x6fe3ff}),sd*7.45,3,i*2.4);});
+    const sky=tex(1024,512,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#0a1430');gr.addColorStop(1,'#1d1640');g.fillStyle=gr;g.fillRect(0,0,w,h);
+      for(let i=0;i<46;i++){const bw=14+(i*37)%46,bh=80+(i*53)%280,x=(i*61)%w;g.fillStyle=i%3?'#0b1020':'#101830';g.fillRect(x,h-bh,bw,bh);g.fillStyle='rgba(255,214,120,.75)';
+        for(let y=h-bh+8;y<h-6;y+=12)for(let xx=x+3;xx<x+bw-3;xx+=7)if((xx*y+i)%5===0)g.fillRect(xx,y,3,4);}});
+    add(new T.PlaneGeometry(13,4.6),new T.MeshBasicMaterial({map:sky,toneMapped:false}),0,4.4,-7.98);
+    add(new T.BoxGeometry(13.3,.12,.12),std(0xf6e27a,.9,.3,0x7a5a10,.5),0,2.05,-7.9);add(new T.BoxGeometry(13.3,.12,.12),std(0xf6e27a,.9,.3,0x7a5a10,.5),0,6.75,-7.9);
+    /* the long table: dark walnut, gold inlay, glass strip, microphones and screens at every seat */
+    const L=11,TW=2.5,TY=.78;add(new T.BoxGeometry(TW,.12,L),std(0x3a2416,.25,.35),0,TY,0);add(new T.BoxGeometry(TW+.06,.04,L+.06),std(0xf6e27a,.95,.22,0x6b5310,.45),0,TY-.07,0);
+    add(new T.BoxGeometry(.9,.02,L-1.2),new T.MeshStandardMaterial({color:0x9fdcff,transparent:true,opacity:.35,metalness:.9,roughness:.05,emissive:0x0d4a73,emissiveIntensity:.9}),0,TY+.07,0);
+    [-1,1].forEach(sd=>add(new T.BoxGeometry(.18,TY-.1,L-1.6),std(0x1a120c,.3,.6),sd*.7,(TY-.1)/2,0));
+    const S=staff(),per=Math.ceil(S.length/2),GAP=1.78,z0=-(per-1)*GAP/2,SEAT={},pick=[];
+    /* faces drawn on a canvas so the eyes blink and the mouth moves */
+    const SKN=['#f1cda7','#e2b48a','#c98f62','#f4d6b8','#d8a273','#b97b4f'],HR=['#1d1712','#3a2618','#111','#5a3a22','#e9edf3','#2b2b33'];
+    function face(id,i){const c=document.createElement('canvas');c.width=c.height=128;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;
+      const f={c,t,g:c.getContext('2d'),mouth:0,blink:0,look:0,draw(){const g=this.g;g.clearRect(0,0,128,128);
+        const eo=1-this.blink,lx=this.look*4;[[44,54],[84,54]].forEach(([x,y])=>{g.fillStyle='#fff';g.beginPath();g.ellipse(x,y,10,7*eo+.6,0,0,7);g.fill();
+          if(eo>.25){g.fillStyle='#1b2233';g.beginPath();g.arc(x+lx,y+.5,4.6*Math.min(1,eo+.2),0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(x+lx+1.5,y-1.5,1.3,0,7);g.fill();}});
+        g.strokeStyle=HR[(i+1)%HR.length];g.lineWidth=3.5;g.lineCap='round';g.beginPath();g.moveTo(33,40-this.mouth*2);g.quadraticCurveTo(44,35-this.mouth*2,55,39);g.moveTo(73,39);g.quadraticCurveTo(84,35-this.mouth*2,95,40-this.mouth*2);g.stroke();
+        g.strokeStyle='rgba(120,70,50,.5)';g.lineWidth=2;g.beginPath();g.moveTo(64,60);g.lineTo(60,75);g.lineTo(66,76);g.stroke();
+        const m=this.mouth;if(m>.08){g.fillStyle='#5a1f22';g.beginPath();g.ellipse(64,92,11+m*2,2+m*9,0,0,7);g.fill();g.fillStyle='#fff';g.fillRect(56,88-m*5,16,2.2);}
+        else{g.strokeStyle='#7a3434';g.lineWidth=3;g.beginPath();g.arc(64,80,13,.28*Math.PI,.72*Math.PI);g.stroke();}
+        this.t.needsUpdate=true;}};f.draw();return f;}
+    function seat(a,i){const left=i<per,k=left?i:i-per,sd=left?-1:1,x=sd*1.95,z=z0+k*GAP,[c1]=hue(a.id),col=new T.Color(c1);
+      const g=new T.Group();g.position.set(x,0,z);g.rotation.y=-sd*Math.PI/2;scene.add(g);
+      const chairM=std(0x1c2438,.35,.45),leg=std(0x9aa7b8,.9,.25);add(new T.BoxGeometry(.78,.12,.74),chairM,0,.5,0,g);add(new T.BoxGeometry(.8,1.2,.12),chairM,0,1.12,-.4,g);
+      add(new T.BoxGeometry(.82,.06,.14),std(c1,.4,.4,c1,.35),0,1.74,-.4,g);add(new T.CylinderGeometry(.05,.05,.42,10),leg,0,.27,0,g);add(new T.CylinderGeometry(.32,.32,.04,18),leg,0,.05,0,g);
+      add(new T.BoxGeometry(.34,.02,.24),std(0x0b1220,.5,.3,0x1e6aa0,.8),0,TY+.08,.95,g).rotation.x=-.25;add(new T.CylinderGeometry(.012,.012,.32,6),leg,.32,TY+.2,.86,g).rotation.x=.5;
+      const p=new T.Group();p.scale.setScalar(1.12);g.add(p);const body=std(col.clone().multiplyScalar(.55).getHex(),.25,.5,c1,.08),skin=std(new T.Color(SKN[i%SKN.length]).getHex(),0,.75);
+      add(new T.CapsuleGeometry(.25,.42,6,14),body,0,1.06,-.06,p).scale.set(1.15,1,.78);add(new T.BoxGeometry(.11,.3,.04),std(0xeef3fb,.1,.6),0,1.22,.13,p);add(new T.BoxGeometry(.05,.24,.045),std(c1,.3,.4,c1,.4),0,1.18,.15,p);
+      const arm=(sx)=>{const a2=new T.Group();a2.position.set(sx*.33,1.34,-.02);p.add(a2);add(new T.CapsuleGeometry(.075,.36,4,8),body,0,-.22,0,a2);
+        const fo=new T.Group();fo.position.set(0,-.42,0);a2.add(fo);add(new T.CapsuleGeometry(.065,.34,4,8),body,0,0,.2,fo).rotation.x=Math.PI/2;add(new T.SphereGeometry(.07,10,8),skin,0,0,.42,fo);
+        a2.rotation.x=-.25;fo.rotation.x=-.2;return{a2,fo};};
+      const ar=arm(1),al=arm(-1);
+      const head=new T.Group();head.position.set(0,1.7,0);head.scale.setScalar(1.3);p.add(head);add(new T.CylinderGeometry(.08,.09,.14,10),skin,0,-.14,0,head);
+      add(new T.SphereGeometry(.22,24,18),skin,0,.06,0,head).scale.set(.95,1.08,1);const hairC=HR[i%HR.length];
+      add(new T.SphereGeometry(.232,24,14,0,Math.PI*2,0,Math.PI*.5),std(new T.Color(hairC).getHex(),0,.8),0,.09,-.02,head).scale.set(.97,1,1.02);
+      add(new T.SphereGeometry(.05,8,6),skin,.21,.04,0,head);add(new T.SphereGeometry(.05,8,6),skin,-.21,.04,0,head);
+      const F=face(a.id,i);add(new T.PlaneGeometry(.34,.34),new T.MeshBasicMaterial({map:F.t,transparent:true}),0,.05,.215,head);
+      const ring=add(new T.TorusGeometry(.42,.025,8,40),new T.MeshBasicMaterial({color:c1,transparent:true,opacity:0}),0,.03,0,g);ring.rotation.x=Math.PI/2;
+      g.traverse(o=>{if(o.isMesh){o.userData.id=a.id;pick.push(o);}});
+      const lb=document.createElement('div');lb.className='tkh-lb '+(left?'l':'r');lb.dataset.id=a.id;lb.style.setProperty('--c1',c1);lb.innerHTML='<i class="hn">✋</i><b>'+esc(SHORT[a.id]||a.name)+'</b><i class="qn"></i>';lbl.appendChild(lb);
+      SEAT[a.id]={g,p,head,F,ar,al,ring,lb,sd,x,z,state:'idle',until:0,nb:performance.now()+1500+Math.random()*3000,yaw:0};}
+    S.forEach(seat);
+    /* the president's chair at the head of the table, nearest to the viewer */
+    const bc=new T.Group();bc.position.set(0,0,-z0+GAP*1.15+.4);scene.add(bc);const gold=std(0x6b4e12,.6,.3,0x3a2a06,.35);
+    add(new T.BoxGeometry(.95,.14,.85),gold,0,.52,0,bc);add(new T.BoxGeometry(1,1.55,.14),gold,0,1.3,.45,bc);add(new T.BoxGeometry(1.04,.08,.18),std(0xf6e27a,.95,.2,0x7a5a10,.6),0,2.1,.45,bc);
+    const blb=document.createElement('div');blb.className='tkh-lb boss on';blb.innerHTML='<b>الرئيس شيبان</b>';lbl.appendChild(blb);
+    const ray=new T.Raycaster(),v=new T.Vector3();let W0=0,H0=0;
+    function place(){const r=box.getBoundingClientRect(),w=Math.round(r.width),h=Math.round(r.height);if(!w||!h)return;if(w!==W0||h!==H0){W0=w;H0=h;ren.setSize(w,h,false);cam.aspect=w/h;
+        const nar=w/h<.8;cam.fov=nar?47:38;cam.position.set(0,nar?6.7:5.6,-z0+(nar?5.9:6.4));cam.lookAt(0,.35,nar?-1.5:-1.2);cam.updateProjectionMatrix();}
+      const P=(x,y,z)=>{v.set(x,y,z).project(cam);return[(v.x+1)/2*w,(1-v.y)/2*h];};
+      [-1,1].forEach(sd=>{let prev=1e9;Object.values(SEAT).filter(s=>s.sd===sd).sort((a,b)=>b.z-a.z).forEach(s=>{let[x,y]=P(s.x+s.sd*1.45,1.0,s.z+.15);const hw=(s.lb.offsetWidth||60)/2;
+        y=Math.min(y,prev-22);prev=y;s.lb.style.left=Math.max(hw+4,Math.min(w-hw-4,x))+'px';s.lb.style.top=y+'px';});});
+      blb.style.left=(w/2)+'px';blb.style.top=(h-6)+'px';}
+    /* animation: idle blinking and breathing, heads turn to the speaker, mouths move while talking, raised hands */
+    let raf=0,last=0,talker=null;const tmp=new T.Vector3();
+    function frame(t){raf=0;const hall=document.getElementById('tkHall');if(!hall||hall.hidden)return;raf=requestAnimationFrame(frame);if(t-last<33)return;const dt=Math.min(.1,(t-last)/1000);last=t;
+      place();talker=null;Object.entries(SEAT).forEach(([id,s])=>{if(s.state==='talk'&&t<s.until)talker=s;else if(s.state==='talk'){s.state='idle';}});
+      Object.entries(SEAT).forEach(([id,s])=>{const on=M&&M.seated.includes(id);s.p.visible=on;
+        let dirty=false;if(t>s.nb){s.F.blink=1;s.nb=t+2200+Math.random()*3800;dirty=true;}else if(s.F.blink>0){s.F.blink=Math.max(0,s.F.blink-dt*7);dirty=true;}
+        const talking=s.state==='talk',think=s.state==='think';
+        const m=talking?Math.max(0,Math.sin(t/70+s.x)*.5+Math.sin(t/37)*.35+.25):0;if(Math.abs(m-s.F.mouth)>.04){s.F.mouth=m;dirty=true;}
+        const lk=think?Math.sin(t/400)*.8:0;if(Math.abs(lk-s.F.look)>.05){s.F.look=lk;dirty=true;}if(dirty&&on)s.F.draw();
+        /* look at the speaker, otherwise at the president */
+        const tg=talker&&talker!==s?tmp.set(talker.x,1.6,talker.z):tmp.set(0,1.6,bc.position.z);
+        const wy=Math.atan2(tg.x-s.x,tg.z-s.z)-s.g.rotation.y;let yaw=Math.atan2(Math.sin(wy),Math.cos(wy));yaw=Math.max(-1.25,Math.min(1.25,yaw));
+        s.yaw+=(yaw-s.yaw)*Math.min(1,dt*4);s.head.rotation.y=s.yaw;s.head.rotation.x=talking?Math.sin(t/260)*.06:think?-.12:0;
+        s.p.position.y=Math.sin(t/900+s.z)*.012;s.p.rotation.y=s.yaw*.25;
+        const up=hands.has(id)&&!Q.includes(id)&&!talking;s.ar.a2.rotation.x+=((up?-2.4:-.25)-s.ar.a2.rotation.x)*Math.min(1,dt*6);s.ar.fo.rotation.x+=((up?-.3:-.2)-s.ar.fo.rotation.x)*Math.min(1,dt*6);
+        if(talking)s.al.fo.rotation.x=-.2-Math.max(0,Math.sin(t/300))*.5;else s.al.fo.rotation.x+=(-.2-s.al.fo.rotation.x)*.2;
+        s.ring.material.opacity+=(((talking||think)?.9:0)-s.ring.material.opacity)*.2;});
+      ren.render(scene,cam);}
+    const kick=()=>{if(!raf)raf=requestAnimationFrame(frame);};
+    /* taps on the 3D scene: an empty chair calls its owner in, a seated bot gets the floor, a long press shows its card */
+    let pd=null;const cv=ren.domElement;
+    const hit=e=>{const r=cv.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1),cam);const h=ray.intersectObjects(pick,false)[0];return h&&h.object.userData.id;};
+    cv.addEventListener('pointerdown',e=>{const id=hit(e);pd={id,t:Date.now(),x:e.clientX,y:e.clientY,lp:id&&M.seated.includes(id)?setTimeout(()=>{pd&&(pd.done=1);card(id);},550):0};});
+    cv.addEventListener('pointerup',e=>{if(!pd)return;clearTimeout(pd.lp);const d=pd;pd=null;if(d.done||!d.id||Math.hypot(e.clientX-d.x,e.clientY-d.y)>12)return;tapSeat(d.id);});
+    cv.addEventListener('pointercancel',()=>{if(pd)clearTimeout(pd.lp);pd=null;});
+    window.addEventListener('resize',()=>{W0=0;kick();});
+    function sync(){Object.entries(SEAT).forEach(([id,s])=>{const on=M&&M.seated.includes(id),qi=Q.indexOf(id);s.lb.classList.toggle('on',!!on);s.lb.classList.toggle('hand',hands.has(id)&&qi<0&&!!on);
+        s.lb.classList.toggle('qd',qi>=0);s.lb.querySelector('.qn').textContent=qi>=0?String(qi+1):'';s.lb.classList.toggle('talk',s.state==='talk'||s.state==='think');});kick();}
+    function state(id,st,len){const s=SEAT[id];if(!s)return;s.state=st;s.until=st==='talk'?performance.now()+Math.max(2500,Math.min(12000,(len||80)*45)):0;if(st!=='talk')s.F.mouth=-1;sync();}
+    sync();kick();return{sync,state,kick};}
+  function tapSeat(id){if(!M.seated.includes(id)){invite(id);return;}enqueue([id]);}
   window.TKHALL={open,invite:id=>{if(!M)open();invite(id);},leave:id=>leave(id),index:()=>IDX.all(),named:t=>named(t)};
 })();
 
@@ -9122,5 +9248,5 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
   window.TIKO_AGENT={start,stop,tools,_conf:conf};
 })();
 
-</script><script>(function(){var B='f86aa0e0f8',hid=0,last=0;function chk(){var now=Date.now();if(now-last<30000)return;last=now;fetch('./?nc='+now,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var B='([0-9a-f]{10})'/);if(m&&m[1]!==B){var k='wv-upd-'+m[1],n=0;try{n=+sessionStorage.getItem(k)||0;sessionStorage.setItem(k,n+1);}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){});}chk();document.addEventListener('visibilitychange',function(){if(document.hidden){hid=Date.now();}else if(hid&&Date.now()-hid>20000){chk();}});addEventListener('pageshow',function(e){if(e.persisted)chk();});addEventListener('focus',function(){if(hid&&Date.now()-hid>20000)chk();});})();</script></body>
+</script><script>(function(){var B='cb8013d4d7',hid=0,last=0;function chk(){var now=Date.now();if(now-last<30000)return;last=now;fetch('./?nc='+now,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var B='([0-9a-f]{10})'/);if(m&&m[1]!==B){var k='wv-upd-'+m[1],n=0;try{n=+sessionStorage.getItem(k)||0;sessionStorage.setItem(k,n+1);}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){});}chk();document.addEventListener('visibilitychange',function(){if(document.hidden){hid=Date.now();}else if(hid&&Date.now()-hid>20000){chk();}});addEventListener('pageshow',function(e){if(e.persisted)chk();});addEventListener('focus',function(){if(hid&&Date.now()-hid>20000)chk();});})();</script></body>
 </html>
