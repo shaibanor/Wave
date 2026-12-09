@@ -200,6 +200,13 @@ def strong_zones(d, upto, atr_d, lookback=500, k=3):
 def is_strong(z, ZR):
     return z['touches'] >= ZR['min_touches'] and z['holds'] >= ZR['min_holds'] and z['rate'] >= ZR['min_rate']
 
+def zone_fresh(z, ZR, asof):
+    """Switch rolling.zone.prune (default off): drop zones wider than max_width_pct of their low, or untouched for max_age_days."""
+    if not ZR.get('prune'): return True
+    if (z['hi'] - z['lo']) / max(z['lo'], 1e-12) * 100 > ZR.get('max_width_pct', 5): return False
+    if not z.get('last'): return False
+    return (asof - dt.date.fromisoformat(z['last'])).days <= ZR.get('max_age_days', 90)
+
 # ---------- data ----------
 def bars(rows):
     return [{'t': int(r[0]), 'o': float(r[1]), 'h': float(r[2]), 'l': float(r[3]), 'c': float(r[4]), 'v': float(r[5]) if len(r) > 5 and r[5] is not None else None} for r in rows if r[4] and r[4] > 0]
@@ -344,7 +351,7 @@ def prepare(aid, kind, now, launch):
             'prevL': {'D': [d[j]['l'] for j in LD if j < i], 'W': [wk[j]['l'] for j in LW_ if j < len(wk) - 1], 'M': [mo[j]['l'] for j in LM if j < len(mo) - 1]},
             'week_end': week_key(nx, kind) != kw, 'month_end': (nx.year, nx.month) != km,
             'ath': max(z['h'] for z in mo),
-            'zones': [z for z in strong_zones(d, i, I['atr'][i]) if is_strong(z, ZRULE)] if ZRULE.get('enabled') else [],
+            'zones': [z for z in strong_zones(d, i, I['atr'][i]) if is_strong(z, ZRULE) and zone_fresh(z, ZRULE, day(d[i]['t']))] if ZRULE.get('enabled') else [],
         }
     # 4h bars (complete only), with their own causal score and levels
     H4 = []
@@ -1126,7 +1133,7 @@ def radar(now):
         d = [x for x in d if now >= close_time(kind, day(x['t']))]
         if len(d) < 120: continue
         I = ind(d); i = len(d) - 1; a = I['atr'][i]; c = d[i]['c']
-        Z = [z for z in strong_zones(d, i, a) if is_strong(z, ZR)]
+        Z = [z for z in strong_zones(d, i, a) if is_strong(z, ZR) and zone_fresh(z, ZR, day(d[i]['t']))]
         below = [z for z in Z if z['lo'] <= c]
         if not below: continue
         z = max(below, key=lambda q: q['hi'])

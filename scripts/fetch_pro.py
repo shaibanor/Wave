@@ -3,7 +3,7 @@
 Usage: fetch_pro.py            full refresh (stocks D/M/1h/4h + crypto snapshot)
        fetch_pro.py --intraday  5-minute bars of the latest session for stocks only
 """
-import json, os, sys, time, urllib.request, urllib.parse, datetime as dt
+import json, os, sys, time, urllib.request, urllib.parse, urllib.error, datetime as dt
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'pro')
 UA = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'}
@@ -153,7 +153,7 @@ def stocks_full(status):
 
 def stocks_live(status):
     import yfinance as yf
-    for c, sym, kind in STOCKS:
+    for c, sym, kind in STOCKS + EXTRA:
         try:
             t = yf.Ticker(sym)
             df = t.history(period='5d', interval='5m', auto_adjust=False, actions=False)
@@ -217,6 +217,16 @@ NEWS_Q = {
     'DXY': ('مؤشر الدولار', 'dollar index'), 'BTC': ('بيتكوين', 'Bitcoin'), 'ETH': ('إيثريوم', 'Ethereum'), 'XRP': ('ريبل XRP', 'XRP Ripple'), 'BNB': ('عملة بينانس BNB', 'BNB coin'),
     'SOL': ('سولانا', 'Solana crypto'), 'TRX': ('ترون TRX', 'TRON TRX'), 'DOGE': ('دوجكوين', 'Dogecoin'), 'ZEC': ('زي كاش', 'Zcash'), 'LINK': ('تشين لينك', 'Chainlink LINK'),
     'ADA': ('كاردانو', 'Cardano ADA'), 'LTC': ('لايتكوين', 'Litecoin'), 'PARTI': ('بارتي Particle Network', 'Particle Network PARTI'), 'IMX': ('إيميوتبل Immutable IMX', 'Immutable IMX crypto'), 'SHELL': ('ماي شيل MyShell SHELL', 'MyShell SHELL token'),
+}
+# Second tier (the extra stocks and four coins): refreshed in two alternating halves, one half per run, to stay under the news rate limit.
+NEWS_Q2 = {
+    '2280': ('المراعي', None), '4190': ('جرير للتسويق', None), '1060': ('البنك السعودي الأول ساب', None), '5110': ('الشركة السعودية للكهرباء', None),
+    '2050': ('مجموعة صافولا', None), '1050': ('البنك السعودي الفرنسي', None), '2020': ('سابك للمغذيات الزراعية', None), '4280': ('المملكة القابضة', None),
+    'AAPL': ('سهم أبل', 'Apple stock'), 'MSFT': ('سهم مايكروسوفت', 'Microsoft stock'), 'NVDA': ('سهم إنفيديا', 'Nvidia stock'), 'AMZN': ('سهم أمازون', 'Amazon stock'),
+    'TSLA': ('سهم تسلا', 'Tesla stock'), 'NFLX': ('سهم نتفليكس', 'Netflix stock'), 'AMD': ('سهم إيه إم دي AMD', 'AMD stock'), 'COST': ('سهم كوستكو', 'Costco stock'),
+    'BRK-B': ('بيركشاير هاثاواي', 'Berkshire Hathaway stock'), 'UNH': ('يونايتد هيلث', 'UnitedHealth stock'), 'XOM': ('إكسون موبيل', 'Exxon Mobil stock'), 'WMT': ('سهم وولمارت', 'Walmart stock'),
+    'SPY': ('مؤشر اس اند بي 500', 'S&P 500 ETF SPY'), 'QQQ': ('مؤشر ناسداك', 'Nasdaq 100 QQQ'), 'GLD': ('أسعار الذهب', 'gold ETF GLD'),
+    'AVAX': ('أفالانش AVAX', 'Avalanche AVAX'), 'BCH': ('بيتكوين كاش', 'Bitcoin Cash'), 'DOT': ('بولكادوت', 'Polkadot DOT'), 'NEAR': ('نير بروتوكول NEAR', 'NEAR Protocol'),
 }
 
 
@@ -283,7 +293,10 @@ def gnews(q, lang):
 
 
 # Headlines must name the asset: search engines pad small-coin queries with unrelated price pages.
-NEWS_KEYS = {'TASI': ['tasi', 'تاسي', 'الأسهم السعودية', 'سوق الأسهم السعودي'], '7010': ['stc', 'اس تي سي', 'إس تي سي', 'الاتصالات السعودية'], 'SHELL': ['myshell', 'ماي شيل'], 'IMX': ['immutable', 'imx', 'إيميوتبل', 'ايميوتبل'], 'PARTI': ['particle', 'parti', 'بارتي']}
+NEWS_KEYS = {'TASI': ['tasi', 'تاسي', 'الأسهم السعودية', 'سوق الأسهم السعودي'], '7010': ['stc', 'اس تي سي', 'إس تي سي', 'الاتصالات السعودية'], 'SHELL': ['myshell', 'ماي شيل'], 'IMX': ['immutable', 'imx', 'إيميوتبل', 'ايميوتبل'], 'PARTI': ['particle', 'parti', 'بارتي'],
+             'SPY': ['s&p', 'اس اند بي', 'spy'], 'QQQ': ['nasdaq', 'ناسداك', 'qqq'], 'GLD': ['gold', 'الذهب', 'gld'], 'AMD': ['amd', 'ام دي'],
+             'BCH': ['bitcoin cash', 'بيتكوين كاش', 'bch'], 'NEAR': ['near protocol', 'near', 'نير'], 'DOT': ['polkadot', 'بولكادوت'], 'BRK-B': ['berkshire', 'بيركشاير'],
+             '1060': ['ساب', 'السعودي الاول'], '1050': ['الفرنسي'], '5110': ['للكهرباء', 'السعودية للكهرباء'], '2020': ['المغذيات', 'معادن الزراعية'], '4280': ['المملكة القابضة', 'المملكة القابضه']}
 NEWS_STOP = {'السعودية', 'السعودي', 'سهم', 'اسهم', 'أسهم', 'شركة', 'بنك', 'مصرف', 'عملة', 'crypto', 'token', 'coin', 'stock', 'shares', 'inc', 'price',
              'network', 'corp', 'group', 'holdings', 'the', 'and', 'news', 'أخبار', 'اخبار', 'سعر', 'الأسهم', 'الامريكية', 'الأمريكية', 'اسعار', 'أسعار', 'مؤشر', 'السوق', 'للتأمين', 'تأمين'}
 
@@ -307,22 +320,43 @@ def news_keys(c, qa, qe):
     return list(ks)
 
 
+def gnews_retry(q, lang):
+    """gnews with one slow retry when Google answers HTTP 429 (too many requests)."""
+    try:
+        return gnews(q, lang)
+    except urllib.error.HTTPError as e:
+        if e.code != 429:
+            raise
+        time.sleep(25)
+        return gnews(q, lang)
+
+
 def news(status):
-    """pro/news.json: recent headlines per asset from Google News (Arabic, plus English for global assets)."""
-    out, errs = {}, 0
-    for c, (qa, qe) in NEWS_Q.items():
+    """pro/news.json: recent headlines per asset from Google News (Arabic, plus English for global assets).
+    Tier 1 (NEWS_Q) every run; tier 2 (NEWS_Q2) one alternating half per run (an asset with no headlines yet is always fetched).
+    Assets not refreshed in this run keep their previous headlines."""
+    try:
+        prev = json.load(open(f'{ROOT}/news.json')).get('a', {})
+    except Exception:
+        prev = {}
+    half = (NOW.hour // 4) % 2
+    todo = dict(NEWS_Q)
+    todo.update({c: NEWS_Q2[c] for i, c in enumerate(sorted(NEWS_Q2)) if i % 2 == half or c not in prev})
+    out = {c: v for c, v in prev.items() if c in NEWS_Q or c in NEWS_Q2}
+    errs = 0
+    for c, (qa, qe) in todo.items():
         keys = news_keys(c, qa, qe)
         items = []
         for q, lang, n in ((qa, 'ar', 8), (qe, 'en', 6)):
             if not q:
                 continue
             try:
-                items += gnews(q, lang)[:n]
+                items += gnews_retry(q, lang)[:n]
             except Exception as e:
                 errs += 1
                 if errs < 4:
                     status.setdefault('notes', []).append(f'{c} news: {str(e)[:60]}')
-            time.sleep(0.6)
+            time.sleep(0.8)
         if keys:
             items = [it for it in items if any(k in _nz(it['t']) for k in keys)]
         items.sort(key=lambda x: x['d'], reverse=True)
@@ -330,6 +364,7 @@ def news(status):
             out[c] = items[:14]
     write(f'{ROOT}/news.json', {'updated': NOW.strftime('%Y-%m-%dT%H:%MZ'), 'a': out})
     status['news'] = len(out)
+    status['news_run'] = len(todo)
 
 
 MNEWS_Q = {
@@ -348,7 +383,7 @@ def mnews(status):
         items, seen = [], set()
         for q, lang in qs:
             try:
-                for it in gnews(q, lang)[:10]:
+                for it in gnews_retry(q, lang)[:10]:
                     k = it['t'][:70]
                     if k not in seen:
                         seen.add(k); items.append(it)
@@ -420,6 +455,10 @@ def main():
             stocks_live(status)
         cn = crypto_now()
         status['cx_now'] = len(cn)
+        status['cx'] = {k: {'ok': True, 'p': v[0]} for k, v in cn.items()}
+        status['stocks'] = {'mode': 'daily candles are refreshed by the full pro-data run'}
+        if '--crypto-only' in sys.argv:
+            status['live'] = {'mode': 'outside stock sessions'}
         write(f'{ROOT}/live_status.json', status)
         summary(cn)
     else:
