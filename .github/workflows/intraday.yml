@@ -2,12 +2,12 @@
 name: intraday
 on:
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: '7,22,37,52 * * * *'   # away from :00, the busiest scheduling minute
   workflow_dispatch:
 permissions:
   contents: write
 concurrency:
-  group: pro-data
+  group: intraday   # own group: sharing pro-data let each pending run cancel the other
   cancel-in-progress: false
 jobs:
   live:
