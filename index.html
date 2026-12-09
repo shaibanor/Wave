@@ -40,9 +40,49 @@
   /* Phone ergonomics: the side rail (voice, guide, language, theme, 3D) slides away while the reader
      scrolls down through content and comes back on any scroll up, near the top, or at the end. */
   const mq=matchMedia('(max-width:760px)'),R=document.documentElement;let y0=scrollY;
-  function on(){const y=scrollY,d=y-y0;if(Math.abs(d)<8&&y>240)return;y0=y;
+  function on(){const y=scrollY,d=y-y0;if(Date.now()<(window.__tkJump||0)){y0=y;R.classList.remove('tk-rail-off');return;}if(Math.abs(d)<8&&y>240)return;y0=y;
     const end=y+innerHeight>=R.scrollHeight-80;R.classList.toggle('tk-rail-off',mq.matches&&y>240&&d>0&&!end);}
   addEventListener('scroll',on,{passive:true});
+})();
+
+(function(){
+  /* Phone navigation (max-width 760px only; the desktop page is untouched):
+     1) one floating "more" button (speed dial) that opens the five side buttons
+        (language, theme, 3D background, voice guide, voice agent) instead of showing all five at once;
+     2) a bottom navigation bar with five destinations and the current section highlighted. */
+  const R=document.documentElement,mq=matchMedia('(max-width:760px)');
+  const RM=matchMedia('(prefers-reduced-motion:reduce)');
+  const SV=(d)=>'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="'+d+'"/></svg>';
+  const DEST=[
+    ['home','الرئيسية',()=>document.body,'M3 10.5 12 3l9 7.5M5.5 9v11h5v-6h3v6h5V9'],
+    ['now','التحليل',()=>document.getElementById('v-now'),'M4 19V9M10 19V5M16 19v-7M22 19H2'],
+    ['tools','الأدوات',()=>document.querySelector('.tvl'),'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],
+    ['radar','الرادارات',()=>document.getElementById('rdBox'),'M12 12 19 5M12 3a9 9 0 1 0 9 9M12 7.5a4.5 4.5 0 1 0 4.5 4.5M12 12h.01'],
+    ['vx','المحفظة',()=>document.querySelector('section.vx')||document.getElementById('vxCube'),'M3 8h18v12H3zM8 8V5h8v3M3 13h18M11 13v2h2v-2']
+  ];
+  const top=el=>el===document.body?0:Math.max(0,el.getBoundingClientRect().top+scrollY-12);
+  let bar,dial,btns=[];
+  function setActive(){if(!bar)return;const y=scrollY+innerHeight*.35,end=scrollY+innerHeight>=R.scrollHeight-40;let a='home';
+    DEST.forEach(([k,,f])=>{const el=f();if(el&&el!==document.body&&el.offsetParent!==null&&top(el)<=y)a=k;});if(end)a='vx';
+    btns.forEach(b=>{const on=b.dataset.bn===a;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});}
+  function close(){if(R.classList.contains('tk-dial-on')){R.classList.remove('tk-dial-on');dial&&dial.setAttribute('aria-expanded','false');}}
+  function build(){if(bar||!document.body)return;
+    bar=document.createElement('nav');bar.className='tk-bn';bar.setAttribute('aria-label','التنقل السريع');
+    bar.innerHTML=DEST.map(([k,t,,d])=>'<button type="button" data-bn="'+k+'">'+SV(d)+'<span>'+t+'</span></button>').join('');
+    document.body.appendChild(bar);btns=[...bar.querySelectorAll('button')];
+    bar.addEventListener('click',e=>{const b=e.target.closest('[data-bn]');if(!b)return;const d=DEST.find(x=>x[0]===b.dataset.bn),el=d&&d[2]();if(!el)return;
+      close();window.__tkJump=Date.now()+1500;R.classList.remove('tk-rail-off');scrollTo({top:top(el),behavior:RM.matches?'auto':'smooth'});});
+    dial=document.createElement('button');dial.id='tkDial';dial.type='button';dial.setAttribute('aria-label','أدوات سريعة');dial.setAttribute('aria-expanded','false');
+    dial.innerHTML=SV('M12 5v14M5 12h14');document.body.appendChild(dial);
+    dial.addEventListener('click',e=>{e.stopPropagation();const on=!R.classList.contains('tk-dial-on');R.classList.toggle('tk-dial-on',on);dial.setAttribute('aria-expanded',String(on));});
+    /* any tap outside the dial, or picking one of its buttons, closes it */
+    document.addEventListener('click',e=>{if(!R.classList.contains('tk-dial-on')||e.target.closest('#tkDial'))return;setTimeout(close,e.target.closest('#langTog,#themeTog,#bgTog,#tkGuide,#tkAgent')?420:0);},true);
+    addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+    let t=0,tm=0;addEventListener('scroll',()=>{close();const n=Date.now();clearTimeout(tm);if(n-t>120){t=n;setActive();}else tm=setTimeout(setActive,140);},{passive:true});
+    addEventListener('resize',setActive);
+    const on=()=>R.classList.toggle('tk-mnav',mq.matches);on();mq.addEventListener?mq.addEventListener('change',on):mq.addListener(on);
+    setActive();setTimeout(setActive,2500);}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();
 })();
 </script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem("wave-theme")||"dark";}catch(e){document.documentElement.dataset.theme="dark";}</script>
@@ -2147,9 +2187,41 @@ html.locked :is(#tkAgent,.bot-fab){display:none!important}
 .agl-dec button[data-agld="ok"]{border-color:rgba(0,229,153,.55);color:#7dffc8}.agl-dec button[data-agld="no"]{border-color:rgba(255,107,107,.55);color:#ffb0b0}
 .agl-dec button.on[data-agld="ok"]{background:rgba(0,229,153,.18)}.agl-dec button.on[data-agld="no"]{background:rgba(255,107,107,.18)}
 /* side rail hides while scrolling down on phones, returns on scroll up (Material FAB scroll behavior) */
-:is(#tkAgent,#tkGuide,#langTog,#themeTog,#bgTog){transition:translate .28s ease,opacity .28s ease}
-@media(max-width:760px){html.tk-rail-off :is(#tkAgent,#tkGuide,#langTog,#themeTog,#bgTog):not(:focus-visible){translate:64px 0;opacity:0!important;pointer-events:none}}
-@media(prefers-reduced-motion:reduce){:is(#tkAgent,#tkGuide,#langTog,#themeTog,#bgTog){transition:opacity .2s}}
+:is(#tkAgent,#tkGuide,#langTog,#themeTog,#bgTog,#tkDial){transition:translate .28s ease,opacity .28s ease,visibility .28s}
+@media(max-width:760px){html.tk-rail-off:not(.tk-dial-on) :is(#tkAgent,#tkGuide,#langTog,#themeTog,#bgTog,#tkDial):not(:focus-visible){translate:64px 0;opacity:0!important;pointer-events:none}}
+@media(prefers-reduced-motion:reduce){:is(#tkAgent,#tkGuide,#langTog,#themeTog,#bgTog,#tkDial,.tk-bn){transition:opacity .2s,visibility .2s!important}}
+/* phone: speed dial (one button opens the five side buttons) + bottom navigation bar (Material: FAB speed dial, Navigation bar) */
+#tkDial,.tk-bn{display:none}
+@media(max-width:760px){
+html.tk-mnav{--bnh:calc(62px + env(safe-area-inset-bottom))}
+html.tk-mnav body{padding-bottom:var(--bnh)}
+html.tk-mnav .tk-bn{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;z-index:50;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));height:54px;padding:0 4px;border-radius:18px;background:linear-gradient(180deg,rgba(14,24,40,.94),rgba(7,13,24,.96));border:1px solid rgba(233,207,143,.24);box-shadow:0 14px 34px -12px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.06),0 0 0 1px rgba(111,227,255,.05);-webkit-backdrop-filter:none!important;backdrop-filter:none!important;transition:translate .28s ease,opacity .28s ease,visibility .28s}
+.tk-bn button{all:unset;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:48px;color:#93A9BF;font:600 10.5px/1.1 var(--f-display,inherit);cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+.tk-bn button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tk-bn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tk-bn button::before{content:"";position:absolute;top:5px;left:50%;width:44px;height:28px;margin-left:-22px;border-radius:12px;background:rgba(111,227,255,0);transition:background .2s}
+.tk-bn button.on{color:#F6E27A}
+.tk-bn button.on::before{background:rgba(111,227,255,.12);box-shadow:inset 0 0 0 1px rgba(111,227,255,.28)}
+.tk-bn button.on svg{filter:drop-shadow(0 0 5px rgba(246,226,122,.45))}
+.tk-bn button:focus-visible{outline:2px solid #6FE3FF;outline-offset:-4px;border-radius:12px}
+html.tk-mnav.tk-rail-off .tk-bn{translate:0 calc(100% + 18px);opacity:0;pointer-events:none}
+html.tk-mnav #tkDial{all:unset;display:grid;place-items:center;position:fixed;z-index:60;right:14px;bottom:calc(var(--bnh) + 10px);width:44px;height:44px;border-radius:14px;box-sizing:border-box;background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,0) 45%),rgba(10,18,30,.82);border:1px solid rgba(0,240,255,.45);color:#BFF8FF;box-shadow:0 8px 22px -8px rgba(0,0,0,.8),0 0 14px -4px rgba(111,227,255,.45);cursor:pointer;-webkit-tap-highlight-color:transparent}
+html.tk-mnav #tkDial svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;transition:rotate .25s ease}
+html.tk-mnav.tk-dial-on #tkDial{border-color:rgba(246,226,122,.7);color:#F6E27A}
+html.tk-mnav.tk-dial-on #tkDial svg{rotate:45deg}
+html.tk-mnav #tkDial:focus-visible{outline:2px solid #6FE3FF;outline-offset:2px}
+html.tk-mnav:not(.tv-open) :is(#langTog,#themeTog,#bgTog,#tkGuide,#tkAgent){right:17px!important;left:auto!important}
+html.tk-mnav:not(.tv-open) #langTog{bottom:calc(var(--bnh) + 66px)!important}
+html.tk-mnav:not(.tv-open) #themeTog{bottom:calc(var(--bnh) + 112px)!important}
+html.tk-mnav:not(.tv-open) #bgTog{bottom:calc(var(--bnh) + 158px)!important}
+html.tk-mnav:not(.tv-open) #tkGuide{bottom:calc(var(--bnh) + 204px)!important}
+html.tk-mnav:not(.tv-open) #tkAgent{bottom:calc(var(--bnh) + 250px)!important;right:15px!important}
+html.tk-mnav:not(.tk-dial-on) :is(#langTog,#themeTog,#bgTog,#tkGuide,#tkAgent){translate:0 24px;opacity:0!important;visibility:hidden;pointer-events:none}
+html.tk-mnav.tk-dial-on #themeTog{transition-delay:.03s}html.tk-mnav.tk-dial-on #bgTog{transition-delay:.06s}html.tk-mnav.tk-dial-on #tkGuide{transition-delay:.09s}html.tk-mnav.tk-dial-on #tkAgent{transition-delay:.12s}
+html.tk-mnav .bot-fab{bottom:calc(var(--bnh) + 8px)!important}
+html.tk-mnav .rd-av:not(.gd){bottom:calc(var(--bnh) + 12px)!important}
+:is(html.locked,html.tv-open,html.ov-open,html.tk-lock,html:has(.pfo.on),html:has(.vxo.on)) :is(.tk-bn,#tkDial){display:none!important}
+}
 .qx-card{position:relative;display:flex;align-items:center;gap:12px;width:min(520px,calc(100% - 32px));margin:6px auto 18px;padding:16px 18px;border-radius:14px;border:1px solid rgba(60,255,154,.45);background:#000;color:#D6FFE8;overflow:hidden;cursor:pointer;text-align:start;box-shadow:0 0 24px rgba(60,255,154,.18),inset 0 0 20px rgba(60,255,154,.08);font-family:var(--f-body)}
 .qx-card canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.45}
 .qx-card::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 2px,rgba(0,0,0,.3) 2px 3px),linear-gradient(90deg,rgba(0,0,0,.85),rgba(0,0,0,.45));pointer-events:none}
@@ -9261,5 +9333,5 @@ if(s!==sig){const first=!sig||!sig.startsWith(d.id);sig=s;fontsReady.then(()=>{r
   window.TIKO_AGENT={start,stop,tools,_conf:conf};
 })();
 
-</script><script>(function(){var B='5ea69d3c9d',hid=0,last=0;function chk(){var now=Date.now();if(now-last<30000)return;last=now;fetch('./?nc='+now,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var B='([0-9a-f]{10})'/);if(m&&m[1]!==B){var k='wv-upd-'+m[1],n=0;try{n=+sessionStorage.getItem(k)||0;sessionStorage.setItem(k,n+1);}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){});}chk();document.addEventListener('visibilitychange',function(){if(document.hidden){hid=Date.now();}else if(hid&&Date.now()-hid>20000){chk();}});addEventListener('pageshow',function(e){if(e.persisted)chk();});addEventListener('focus',function(){if(hid&&Date.now()-hid>20000)chk();});})();</script></body>
+</script><script>(function(){var B='56010da7af',hid=0,last=0;function chk(){var now=Date.now();if(now-last<30000)return;last=now;fetch('./?nc='+now,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var B='([0-9a-f]{10})'/);if(m&&m[1]!==B){var k='wv-upd-'+m[1],n=0;try{n=+sessionStorage.getItem(k)||0;sessionStorage.setItem(k,n+1);}catch(e){}if(n<2)location.replace(location.pathname+'?v='+m[1]+location.hash);}}).catch(function(){});}chk();document.addEventListener('visibilitychange',function(){if(document.hidden){hid=Date.now();}else if(hid&&Date.now()-hid>20000){chk();}});addEventListener('pageshow',function(e){if(e.persisted)chk();});addEventListener('focus',function(){if(hid&&Date.now()-hid>20000)chk();});})();</script></body>
 </html>
