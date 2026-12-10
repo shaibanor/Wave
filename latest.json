@@ -1,6 +1,13 @@
 {
- "when": "2026-12-09T12:04:22.222795+00:00",
- "issues": [],
+ "when": "2026-12-10T03:24:30.804685+00:00",
+ "issues": [
+  {
+   "l": "تنبيه",
+   "a": "سير العمل",
+   "m": "«agent-log»: فشل 2 من 10 تشغيل خلال 24 ساعة",
+   "d": "https://github.com/shaibanor/Wave/actions/runs/48442418818\nhttps://github.com/shaibanor/Wave/actions/runs/48412316863"
+  }
+ ],
  "fixes": [],
  "checks": [
   {
@@ -10,7 +17,7 @@
   },
   {
    "a": "البيانات",
-   "m": "آخر تحديث للبيانات: 2026-12-09T11:49Z",
+   "m": "آخر تحديث للبيانات: 2026-12-10T03:04Z",
    "d": ""
   },
   {
@@ -30,8 +37,8 @@
   },
   {
    "a": "سير العمل",
-   "m": "94 تشغيل خلال 24 ساعة، الفاشل منها 0",
-   "d": "agent-log: 9، autofix: 10، daily-report: 2، gate: 6، guard: 2، health: 4، intraday: 12، pages build and deployment: 36، pro-data: 9، qa: 1، voice-quota: 3"
+   "m": "90 تشغيل خلال 24 ساعة، الفاشل منها 2",
+   "d": "agent-log: 10، autofix: 9، daily-report: 3، gate: 6، guard: 2، health: 5، intraday: 12، pages build and deployment: 32، pro-data: 6، qa: 1، voice-quota: 4"
   },
   {
    "a": "الموقع المنشور",
@@ -40,7 +47,7 @@
   },
   {
    "a": "الأخبار",
-   "m": "أخبار الأسواق: sa=45، us=40، cx=39، ix=39 · أصول لها أخبار: 72",
+   "m": "أخبار الأسواق: sa=45، us=38، cx=39، ix=40 · أصول لها أخبار: 72",
    "d": ""
   }
  ]
