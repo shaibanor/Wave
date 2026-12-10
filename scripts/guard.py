@@ -62,6 +62,17 @@ def main():
             reasons.append(f"المحفظة نزلت {since_change}% منذ التعديل التلقائي «{lc.get('param')}» في {lc['date']} (الحد {DROP_DD:g}%)")
     state = {'at': now.strftime('%Y-%m-%d %H:%M UTC'), 'state': 'alert' if reasons else 'ok', 'reasons': reasons,
              'win_last': win, 'n_last': n, 'ref_win': ref, 'drawdown_now': cur_dd, 'since_change': since_change, 'rolled_back': prev.get('rolled_back'), 'issue': prev.get('issue')}
+    # ledger check: a trade already in the record must never vanish on a later replay (it happened on 2026-12-09)
+    pl = prev.get('ledger') or {}; trades = b['closed'] + b['open']
+    kept = sum(1 for t in trades if str(t.get('opened', ''))[:10] <= pl.get('upto', ''))
+    lost = max(0, pl.get('n', 0) - kept) if pl.get('upto') else 0
+    state['ledger'] = {'upto': now.date().isoformat(), 'n': len(trades), 'lost': lost, 'issue': pl.get('issue') if lost else None}
+    if lost and not pl.get('issue'):
+        r = gh('POST', f'repos/{REPO}/issues', {'title': 'تنبيه: صفقات اختفت من سجل المحفظة التجريبية',
+               'body': f"حارس المحفظة: {lost} صفقة كانت في السجل حتى {pl['upto']} لم تعد موجودة بعد إعادة المحاكاة. السبب غالبًا تغيّر في مدخلات سابقة (أخبار أو بيانات أو قواعد). يلزم فحص قبل اعتماد أي تعديل."})
+        if r and r.get('number'): state['ledger']['issue'] = r['number']
+    if lost:   # alert pauses the optimizer and blocks adoptions, but does not roll back rules by itself
+        state['state'] = 'alert'; state['ledger_reason'] = f'{lost} صفقة اختفت من السجل بعد إعادة المحاكاة'
     if reasons:
         # roll back the most recent automatic change that is still in force
         for e in reversed(log):

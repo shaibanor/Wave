@@ -274,9 +274,19 @@ NPOS = ['ارتفاع', 'يرتفع', 'ترتفع', 'ارتفعت', 'ارباح'
 NNEG = ['خساره', 'خسائر', 'تراجع', 'تراجعت', 'انخفاض', 'انخفضت', 'هبوط', 'يهبط', 'غرامه', 'تحقيق', 'استقاله', 'دعوي', 'مخالفه', 'ايقاف', 'تعليق', 'تحذير', 'ضعف', 'سلبي', 'تخفيض', 'شطب', 'افلاس', 'تاجيل', 'ازمه', 'عقوبات', 'ركود', 'تضخم',
         'miss', 'misses', 'plunge', 'plunges', 'fall', 'falls', 'drop', 'drops', 'slump', 'slumps', 'cut', 'cuts', 'downgrade', 'downgraded', 'loss', 'losses', 'weak', 'weaker', 'bearish', 'underperform', 'lawsuit', 'probe', 'investigation', 'fine', 'fined', 'recall', 'layoffs', 'decline', 'declines', 'warns', 'warning', 'crash', 'hack', 'hacked', 'ban', 'delay', 'tumbles', 'sinks', 'slides', 'selloff', 'sell-off', 'outflows', 'lower', 'fears', 'concerns', 'tariff', 'tariffs']
 try:
-    NEWS = json.load(open(os.path.join(ROOT, 'pro', 'news.json'), encoding='utf-8')).get('a', {})
+    NEWS = json.load(open(os.environ.get('PAPER_NEWS') or os.path.join(ROOT, 'pro', 'news.json'), encoding='utf-8')).get('a', {})
 except Exception:
     NEWS = {}
+# Frozen news readings. news.json is a rolling snapshot: headlines are added later (new assets, late fetches) and old ones
+# fall off. Re-reading it for past days rewrote past decisions on every replay (2026-12-09: GLD and WMT vanished from
+# the book). The reading made for (day, asset) is therefore stored the first time and reused on every later replay.
+TONE_PATH = os.path.join(ROOT, 'pro', 'news_tone.json')
+try:
+    TONE = json.load(open(TONE_PATH, encoding='utf-8')).get('d', {})
+except Exception:
+    TONE = {}
+TONE_NEW = {}
+TONE_NONE = {'label': 'none', 'score': None, 'n': 0}
 
 def news_tone(aid, ds):
     """Headline tone for an asset as of day ds: only headlines published on or before ds count (no look-ahead)."""
@@ -299,6 +309,24 @@ def news_tone(aid, ds):
     if not den or not recent: return {'label': 'none', 'score': None, 'n': 0}
     s_ = num / den
     return {'label': 'pos' if s_ > .15 else 'neg' if s_ < -.15 else 'neu', 'score': round(s_, 2), 'n': recent, 'pos': pos, 'neg': neg, 'top': (top[1] or '')[:90] if top else None}
+
+def news_reading(aid, ds):
+    """The news reading the bot used for asset aid on day ds, frozen at first use.
+    A past day (older than yesterday) with no stored reading gets 'none': the bot had no reading then, and
+    today's headlines must not decide a trade in the past. PAPER_TONE_FRESH=1 recomputes everything (seeding only)."""
+    k = ds.isoformat() + '|' + aid
+    if not os.environ.get('PAPER_TONE_FRESH'):
+        if k in TONE: return TONE[k]
+        if k in TONE_NEW: return TONE_NEW[k]
+        if ds < dt.datetime.now(dt.timezone.utc).date() - dt.timedelta(days=1):
+            return TONE_NONE
+    nt = news_tone(aid, ds); TONE_NEW[k] = nt
+    return nt
+
+def save_tone(path):
+    d = dict(TONE); d.update(TONE_NEW)
+    json.dump({'note': 'Frozen news readings of the paper bot (day|asset). Written once, never rewritten.', 'd': dict(sorted(d.items()))},
+              open(path, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
 def event_block(kind, ds):
     """Scheduled high-impact event today or tomorrow -> no new short-horizon entries."""
@@ -701,7 +729,7 @@ def run(now, launch=LAUNCH):
         rng = max(1e-12, x['h'] - x['l']); uw = (x['h'] - max(x['o'], x['c'])) / rng
         trap = any(x['h'] > q and x['c'] < q for q in z['prevH'][-6:]) and uw >= TR['failed_breakout_wick']
         ev = event_block(kind, z['date'])
-        nt = news_tone(a, z['date']) if RO.get('news_filter') else {'label': 'none'}
+        nt = news_reading(a, z['date']) if RO.get('news_filter') else {'label': 'none'}
         bad_news = nt['label'] == 'neg'
         ck['traps'] = not trap and not ev and not bad_news
         if trap: notes.append('اختراق كاذب بذيل علوي')
@@ -1186,12 +1214,14 @@ def main():
             'rules': {'risk': RK['risk_per_trade'], 'max_w': RK['max_weight'], 'max_open': RK['max_open'], 'min_rr': AU['min_rr'],
                       'breakeven_r': RK['breakeven_at_r'], 'horizons': {h: {'name': v['name'], 'max_hold_days': v['max_hold_days'], 'cap': v['target_cap_atr']} for h, v in HZ.items()},
                       'checks': AU['checks'], 'news': R['news']['policy'], 'cycle': CY, 'rolling': RO if MODE == 'h4_rolling' else None, 'mode': MODE, 'fees': FEE, 'slip': SLIP, 'sweep': SWEEP}, **r}
+    if os.environ.get('PAPER_TONE_OUT'): save_tone(os.environ['PAPER_TONE_OUT'])
     if os.environ.get('PAPER_DEBUG'):
         json.dump(book, open(os.environ['PAPER_DEBUG'], 'w'), ensure_ascii=False, indent=1, default=str)
         if os.environ.get('PAPER_PROF'): json.dump(prof_report(book, now), open(os.environ['PAPER_PROF'], 'w'), ensure_ascii=False, indent=1)
         if os.environ.get('PAPER_NOWRITE'):
             T = r['totals']; print(f"open={T['open_n']} closed={T['closed_n']} equity={T['equity_usd']} pct={T['pct']} win={T['win_rate']} audit={r['audit']} cycle={r['cycle']['n']},{r['cycle']['progress_pct']}% hist={len(r['cycle']['history'])}")
             return
+    if TONE_NEW and not os.environ.get('PAPER_TONE_FRESH'): save_tone(TONE_PATH)
     os.makedirs(os.path.join(ROOT, 'vault'), exist_ok=True)
     try:
         rz = radar(now); book['radar'] = rz
