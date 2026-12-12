@@ -1,5 +1,5 @@
 {
- "when": "2026-12-11T15:52:16.595154+00:00",
+ "when": "2026-12-12T03:44:47.201109+00:00",
  "issues": [],
  "fixes": [],
  "checks": [
@@ -10,7 +10,7 @@
   },
   {
    "a": "البيانات",
-   "m": "آخر تحديث للبيانات: 2026-12-11T15:44Z",
+   "m": "آخر تحديث للبيانات: 2026-12-11T21:44Z",
    "d": ""
   },
   {
@@ -30,8 +30,8 @@
   },
   {
    "a": "سير العمل",
-   "m": "78 تشغيل خلال 24 ساعة، الفاشل منها 0",
-   "d": "agent-log: 8، autofix: 9، daily-report: 2، gate: 2، guard: 2، health: 4، intraday: 10، optimize: 1، pages build and deployment: 29، pro-data: 7، voice-quota: 4"
+   "m": "70 تشغيل خلال 24 ساعة، الفاشل منها 0",
+   "d": "agent-log: 8، autofix: 9، daily-report: 2، gate: 1، guard: 2، health: 4، intraday: 10، optimize: 1، pages build and deployment: 25، pro-data: 5، voice-quota: 3"
   },
   {
    "a": "الموقع المنشور",
