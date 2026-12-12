@@ -1,16 +1,16 @@
 {
- "at": "2026-12-11 18:39 UTC",
+ "at": "2026-12-12 04:22 UTC",
  "state": "ok",
  "reasons": [],
  "win_last": 100.0,
  "n_last": 4,
  "ref_win": 85.8,
- "drawdown_now": 2.9,
- "since_change": -0.6,
+ "drawdown_now": 3.3,
+ "since_change": -0.2,
  "rolled_back": null,
  "issue": null,
  "ledger": {
-  "upto": "2026-12-11",
+  "upto": "2026-12-12",
   "n": 5,
   "lost": 0,
   "issue": null
